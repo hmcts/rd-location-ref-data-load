@@ -66,6 +66,7 @@ class CourtVenueMapperTest {
 
         var expectedMap = new HashMap<String, Object>();
         expectedMap.put("epimms_id", "123456");
+        expectedMap.put("epims_id", "123456");
         expectedMap.put("site_name", "Test Site");
         expectedMap.put("court_name", "Test Court Name");
         expectedMap.put("court_status", "Open");
@@ -94,6 +95,7 @@ class CourtVenueMapperTest {
         expectedMap.put("uprn", "uprn123");
         expectedMap.put("venue_ou_code", "venueOuCode1");
         expectedMap.put("mrd_building_location_id", "34567");
+        expectedMap.put("mrd_build_location_id", "34567");
         expectedMap.put("mrd_venue_id", "MRD-AAA-1");
         expectedMap.put("service_url", "serviceUrl1");
         expectedMap.put("fact_url", "factUrl1");
@@ -105,6 +107,7 @@ class CourtVenueMapperTest {
         expectedMap.put("service_code","serviceCode1");
         expectedMap.put("district_registry_venue_id", "MRD-AAA-2");
         expectedMap.put("appeal_centre_venue_id", "MRD-AAA-3");
+        expectedMap.put("is_address", null);
         var actualMap = courtVenueMapper.getMap(courtVenue);
 
         assertEquals(actualMap, expectedMap);

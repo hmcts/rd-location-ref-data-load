@@ -122,7 +122,7 @@ route:
 lrd-building-location-select-query: SELECT * FROM building_location
 
 lrd-select-sql: SELECT * FROM service_to_ccd_case_type_assoc
-lrd-court-venue-select-sql: SELECT * FROM court_venue
+lrd-court-venue-select-sql: SELECT *, mrd_build_location_id AS mrd_building_location_id FROM court_venue
 
 exception-select-query: SELECT * FROM  dataload_exception_records
 ordered-exception-select-query: SELECT * FROM  dataload_exception_records order by error_description

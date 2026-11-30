@@ -26,6 +26,7 @@ public class CourtVenueMapper implements IMapper {
                                                                 courtVenueType.getMrdDeletedTime());
 
         courtVenueRow.put("epimms_id", trim(courtVenueType.getEpimmsId()));
+        courtVenueRow.put("epims_id", trim(courtVenueType.getEpimmsId()));
         courtVenueRow.put("region_id", trim(courtVenueType.getRegionId()));
         courtVenueRow.put("cluster_id", trim(courtVenueType.getClusterId()));
         courtVenueRow.put("site_name", courtVenueType.getSiteName());
@@ -33,7 +34,7 @@ public class CourtVenueMapper implements IMapper {
         courtVenueRow.put("court_status", trim(courtVenueType.getCourtStatus()));
         courtVenueRow.put("court_open_date", courtVenueType.getCourtOpenDate());
         courtVenueRow.put("court_type_id", courtVenueType.getCourtTypeId());
-        courtVenueRow.put("open_for_public", courtVenueType.getOpenForPublic());
+        courtVenueRow.put("open_for_public", trim(courtVenueType.getOpenForPublic()));
         courtVenueRow.put("court_address", courtVenueType.getCourtAddress());
         courtVenueRow.put("postcode", trim(courtVenueType.getPostcode()));
         courtVenueRow.put("phone_number", trim(courtVenueType.getPhoneNumber()));
@@ -54,6 +55,7 @@ public class CourtVenueMapper implements IMapper {
         courtVenueRow.put("uprn", trim(courtVenueType.getUprn()));
         courtVenueRow.put("venue_ou_code", trim(courtVenueType.getVenueOuCode()));
         courtVenueRow.put("mrd_building_location_id", courtVenueType.getMrdBuildingLocationId());
+        courtVenueRow.put("mrd_build_location_id", courtVenueType.getMrdBuildingLocationId());
         courtVenueRow.put("mrd_venue_id", trim(courtVenueType.getMrdVenueId()));
         courtVenueRow.put("service_url", trim(courtVenueType.getServiceUrl()));
         courtVenueRow.put("fact_url", trim(courtVenueType.getFactUrl()));
@@ -62,6 +64,7 @@ public class CourtVenueMapper implements IMapper {
         courtVenueRow.put("service_code", trim(courtVenueType.getServiceCode()));
         courtVenueRow.put("district_registry_venue_id", trim(courtVenueType.getDistrictRegistryVenueId()));
         courtVenueRow.put("appeal_centre_venue_id", trim(courtVenueType.getAppealCentreVenueId()));
+        courtVenueRow.put("is_address", null);
         return courtVenueRow;
     }
 }

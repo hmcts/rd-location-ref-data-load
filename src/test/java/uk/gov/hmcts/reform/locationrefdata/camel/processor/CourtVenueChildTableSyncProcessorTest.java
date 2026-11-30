@@ -71,10 +71,10 @@ class CourtVenueChildTableSyncProcessorTest {
                 "court_status",
                 "contact_method",
                 "court_venue_name",
-                "address",
-                "contact_details",
-                "court_use_mapping",
-                "reference_codes",
+                "court_venue_address",
+                "court_venue_contact_details",
+                "court_venue_use_mapping",
+                "court_venue_reference_code",
                 "court_venue_url"
             );
 
@@ -100,50 +100,50 @@ class CourtVenueChildTableSyncProcessorTest {
         assertThat(rowsFor("court_status"))
             .singleElement()
             .satisfies(row -> assertThat(row).containsEntry("court_status_code", "OPEN")
-                .containsEntry("language_code", "EN")
-                .containsEntry("court_status_desc", "Open"));
+                .containsEntry("court_status_desc", "Open")
+                .containsEntry("court_status_desc_cy", null));
         assertThat(rowsFor("contact_method"))
             .hasSize(2)
             .anySatisfy(row -> assertThat(row).containsEntry("contact_method_code", "PHONE")
-                .containsEntry("language_code", "EN")
-                .containsEntry("contact_method_desc", "Phone"))
+                .containsEntry("contact_method_desc", "Phone")
+                .containsEntry("contact_method_desc_cy", null))
             .anySatisfy(row -> assertThat(row).containsEntry("contact_method_code", "EMAIL")
-                .containsEntry("language_code", "EN")
-                .containsEntry("contact_method_desc", "Email"));
+                .containsEntry("contact_method_desc", "Email")
+                .containsEntry("contact_method_desc_cy", null));
         assertThat(rowsFor("court_venue_name"))
             .hasSize(12)
             .anySatisfy(row -> assertThat(row).containsEntry("court_name_type", "SITE")
                 .containsEntry("language_code", "EN")
-                .containsEntry("name_desc", "Site name"))
+                .containsEntry("name", "Site name"))
             .anySatisfy(row -> assertThat(row).containsEntry("court_name_type", "DISTRICT_REGISTRY_SITE")
                 .containsEntry("language_code", "EN")
-                .containsEntry("name_desc", "District registry site"))
+                .containsEntry("name", "District registry site"))
             .anySatisfy(row -> assertThat(row).containsEntry("court_name_type", "DISTRICT_REGISTRY_EXTERNAL_SHORT")
                 .containsEntry("language_code", "CY")
-                .containsEntry("name_desc", "Welsh district registry external short"));
-        assertThat(rowsFor("address"))
+                .containsEntry("name", "Welsh district registry external short"));
+        assertThat(rowsFor("court_venue_address"))
             .hasSize(2)
             .anySatisfy(row -> assertThat(row).containsEntry("address_type", "MAILING")
                 .containsEntry("language_code", "EN")
                 .containsEntry("address", "Court address"));
-        assertThat(rowsFor("contact_details"))
+        assertThat(rowsFor("court_venue_contact_details"))
             .hasSize(3)
             .anySatisfy(row -> assertThat(row).containsEntry("contact_method_code", "PHONE")
-                .containsEntry("contact_type_code", "CONTACT_SERVICE")
-                .containsEntry("contact_value", "01234567890"))
+                .containsEntry("contact_type", "CONTACT_SERVICE")
+                .containsEntry("contact_detail", "01234567890"))
             .anySatisfy(row -> assertThat(row).containsEntry("contact_method_code", "EMAIL")
-                .containsEntry("contact_type_code", "CONTACT_SERVICE")
-                .containsEntry("contact_value", "contact@example.com"))
+                .containsEntry("contact_type", "CONTACT_SERVICE")
+                .containsEntry("contact_detail", "contact@example.com"))
             .anySatisfy(row -> assertThat(row).containsEntry("contact_method_code", "EMAIL")
-                .containsEntry("contact_type_code", "BREATHING_SPACE")
-                .containsEntry("contact_value", "breathing@example.com"));
-        assertThat(rowsFor("court_use_mapping"))
+                .containsEntry("contact_type", "BREATHING_SPACE")
+                .containsEntry("contact_detail", "breathing@example.com"));
+        assertThat(rowsFor("court_venue_use_mapping"))
             .hasSize(4)
-            .anySatisfy(row -> assertThat(row).containsEntry("use_type_code", "CASE_MANAGEMENT"))
-            .anySatisfy(row -> assertThat(row).containsEntry("use_type_code", "TEMPORARY"))
-            .anySatisfy(row -> assertThat(row).containsEntry("use_type_code", "DISTRICT_REGISTRY"))
-            .anySatisfy(row -> assertThat(row).containsEntry("use_type_code", "APPEAL_CENTRE"));
-        assertThat(rowsFor("reference_codes"))
+            .anySatisfy(row -> assertThat(row).containsEntry("use_type", "CASE_MANAGEMENT"))
+            .anySatisfy(row -> assertThat(row).containsEntry("use_type", "TEMPORARY"))
+            .anySatisfy(row -> assertThat(row).containsEntry("use_type", "DISTRICT_REGISTRY"))
+            .anySatisfy(row -> assertThat(row).containsEntry("use_type", "APPEAL_CENTRE"));
+        assertThat(rowsFor("court_venue_reference_code"))
             .hasSize(2)
             .anySatisfy(row -> assertThat(row).containsEntry("reference_code_type", "COURT_LOCATION_CODE"))
             .anySatisfy(row -> assertThat(row).containsEntry("reference_code_type", "VENUE_OU_CODE"));
@@ -269,7 +269,7 @@ class CourtVenueChildTableSyncProcessorTest {
 
         processor.process(exchange);
 
-        assertThat(rowsFor("address"))
+        assertThat(rowsFor("court_venue_address"))
             .singleElement()
             .satisfies(row -> assertThat(row)
                 .containsEntry("mrd_venue_id", "venue-1")
@@ -293,7 +293,7 @@ class CourtVenueChildTableSyncProcessorTest {
 
         processor.process(exchange);
 
-        assertThat(rowsFor("address"))
+        assertThat(rowsFor("court_venue_address"))
             .singleElement()
             .satisfies(row -> assertThat(row)
                 .containsEntry("mrd_venue_id", "venue-1")
@@ -318,7 +318,7 @@ class CourtVenueChildTableSyncProcessorTest {
 
         processor.process(exchange);
 
-        assertThat(rowsFor("address"))
+        assertThat(rowsFor("court_venue_address"))
             .singleElement()
             .satisfies(row -> assertThat(row)
                 .containsEntry("mrd_venue_id", "venue-1")
@@ -340,7 +340,7 @@ class CourtVenueChildTableSyncProcessorTest {
 
         processor.process(exchange);
 
-        assertThat(rowsFor("address"))
+        assertThat(rowsFor("court_venue_address"))
             .singleElement()
             .satisfies(row -> assertThat(row)
                 .containsEntry("language_code", "EN")

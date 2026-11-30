@@ -35,46 +35,46 @@ public class CourtVenueChildTableSyncProcessor implements Processor {
     private static final String ENGLISH = "EN";
     private static final String WELSH = "CY";
     private static final String CONTACT_METHOD_CODE = "contact_method_code";
-    private static final String CONTACT_TYPE_CODE = "contact_type_code";
-    private static final String CONTACT_VALUE = "contact_value";
+    private static final String CONTACT_TYPE = "contact_type";
+    private static final String CONTACT_DETAIL = "contact_detail";
 
     private static final ChildTableSyncDefinition REFERENCE_CODES = new ChildTableSyncDefinition(
-        "reference_codes",
-        List.of(MRD_VENUE_ID, "reference_code_type", "reference_code"),
-        List.of(),
+        "court_venue_reference_code",
+        List.of(MRD_VENUE_ID, "reference_code_type"),
+        List.of("reference_code"),
         MRD_VENUE_ID
     );
     private static final ChildTableSyncDefinition COURT_STATUS = new ChildTableSyncDefinition(
         "court_status",
         List.of("court_status_code"),
-        List.of(LANGUAGE_CODE, "court_status_desc")
+        List.of("court_status_desc", "court_status_desc_cy")
     );
     private static final ChildTableSyncDefinition COURT_VENUE_NAME = new ChildTableSyncDefinition(
         "court_venue_name",
         List.of(MRD_VENUE_ID, "court_name_type", LANGUAGE_CODE),
-        List.of("name_desc"),
+        List.of("name"),
         MRD_VENUE_ID
     );
     private static final ChildTableSyncDefinition ADDRESS = new ChildTableSyncDefinition(
-        "address",
+        "court_venue_address",
         List.of(MRD_VENUE_ID, "address_type", LANGUAGE_CODE),
         List.of("address", "post_code", "uprn"),
         MRD_VENUE_ID
     );
     private static final ChildTableSyncDefinition CONTACT_DETAILS = new ChildTableSyncDefinition(
-        "contact_details",
-        List.of(MRD_VENUE_ID, "contact_method_code", "contact_type_code"),
-        List.of("contact_value"),
+        "court_venue_contact_details",
+        List.of(MRD_VENUE_ID, "contact_method_code", CONTACT_TYPE),
+        List.of(CONTACT_DETAIL),
         MRD_VENUE_ID
     );
     private static final ChildTableSyncDefinition CONTACT_METHOD = new ChildTableSyncDefinition(
         "contact_method",
         List.of("contact_method_code"),
-        List.of(LANGUAGE_CODE, "contact_method_desc")
+        List.of("contact_method_desc", "contact_method_desc_cy")
     );
     private static final ChildTableSyncDefinition COURT_USE_MAPPING = new ChildTableSyncDefinition(
-        "court_use_mapping",
-        List.of(MRD_VENUE_ID, "use_type_code"),
+        "court_venue_use_mapping",
+        List.of(MRD_VENUE_ID, "use_type"),
         List.of(),
         MRD_VENUE_ID
     );
@@ -165,8 +165,8 @@ public class CourtVenueChildTableSyncProcessor implements Processor {
             if (StringUtils.isNotBlank(courtStatusCode)) {
                 rows.add(row(
                     "court_status_code", courtStatusCode,
-                    LANGUAGE_CODE, ENGLISH,
-                    "court_status_desc", courtStatusDescription(courtStatusCode)
+                    "court_status_desc", courtStatusDescription(courtStatusCode),
+                    "court_status_desc_cy", null
                 ));
             }
         });
@@ -179,16 +179,16 @@ public class CourtVenueChildTableSyncProcessor implements Processor {
             if (StringUtils.isNotBlank(trim(courtVenue.getPhoneNumber()))) {
                 rows.add(row(
                     CONTACT_METHOD_CODE, "PHONE",
-                    LANGUAGE_CODE, ENGLISH,
-                    "contact_method_desc", "Phone"
+                    "contact_method_desc", "Phone",
+                    "contact_method_desc_cy", null
                 ));
             }
             if (StringUtils.isNotBlank(trim(courtVenue.getContactEmail()))
                 || StringUtils.isNotBlank(trim(courtVenue.getBreathingSpaceEmail()))) {
                 rows.add(row(
                     CONTACT_METHOD_CODE, "EMAIL",
-                    LANGUAGE_CODE, ENGLISH,
-                    "contact_method_desc", "Email"
+                    "contact_method_desc", "Email",
+                    "contact_method_desc_cy", null
                 ));
             }
         });
@@ -254,24 +254,24 @@ public class CourtVenueChildTableSyncProcessor implements Processor {
                 rows.add(row(
                     MRD_VENUE_ID, trim(courtVenue.getMrdVenueId()),
                     CONTACT_METHOD_CODE, "PHONE",
-                    CONTACT_TYPE_CODE, "CONTACT_SERVICE",
-                    CONTACT_VALUE, trim(courtVenue.getPhoneNumber())
+                    CONTACT_TYPE, "CONTACT_SERVICE",
+                    CONTACT_DETAIL, trim(courtVenue.getPhoneNumber())
                 ));
             }
             if (StringUtils.isNotBlank(trim(courtVenue.getContactEmail()))) {
                 rows.add(row(
                     MRD_VENUE_ID, trim(courtVenue.getMrdVenueId()),
                     CONTACT_METHOD_CODE, "EMAIL",
-                    CONTACT_TYPE_CODE, "CONTACT_SERVICE",
-                    CONTACT_VALUE, trim(courtVenue.getContactEmail())
+                    CONTACT_TYPE, "CONTACT_SERVICE",
+                    CONTACT_DETAIL, trim(courtVenue.getContactEmail())
                 ));
             }
             if (StringUtils.isNotBlank(trim(courtVenue.getBreathingSpaceEmail()))) {
                 rows.add(row(
                     MRD_VENUE_ID, trim(courtVenue.getMrdVenueId()),
                     CONTACT_METHOD_CODE, "EMAIL",
-                    CONTACT_TYPE_CODE, "BREATHING_SPACE",
-                    CONTACT_VALUE, trim(courtVenue.getBreathingSpaceEmail())
+                    CONTACT_TYPE, "BREATHING_SPACE",
+                    CONTACT_DETAIL, trim(courtVenue.getBreathingSpaceEmail())
                 ));
             }
         });
@@ -313,13 +313,13 @@ public class CourtVenueChildTableSyncProcessor implements Processor {
                                    CourtVenue courtVenue,
                                    String courtNameType,
                                    String languageCode,
-                                   String nameDesc) {
-        if (StringUtils.isNotBlank(trim(nameDesc))) {
+                                   String name) {
+        if (StringUtils.isNotBlank(trim(name))) {
             rows.add(row(
                 MRD_VENUE_ID, trim(courtVenue.getMrdVenueId()),
                 "court_name_type", courtNameType,
                 LANGUAGE_CODE, languageCode,
-                "name_desc", trim(nameDesc)
+                "name", trim(name)
             ));
         }
     }
@@ -358,12 +358,12 @@ public class CourtVenueChildTableSyncProcessor implements Processor {
 
     private void addUseMapping(List<Map<String, Object>> rows,
                                CourtVenue courtVenue,
-                               String useTypeCode,
+                               String useType,
                                String enabled) {
         if ("Y".equalsIgnoreCase(trim(enabled))) {
             rows.add(row(
                 MRD_VENUE_ID, trim(courtVenue.getMrdVenueId()),
-                "use_type_code", useTypeCode
+                "use_type", useType
             ));
         }
     }

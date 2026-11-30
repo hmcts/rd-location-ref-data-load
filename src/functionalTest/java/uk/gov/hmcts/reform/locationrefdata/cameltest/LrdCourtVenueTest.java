@@ -178,21 +178,21 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
     private void validateCourtVenueChildTables() {
         assertThat(jdbcTemplate.queryForObject(
             "SELECT COUNT(*) FROM court_status WHERE court_status_code = 'OPEN' "
-                + "AND language_code = 'EN' AND court_status_desc = 'Open'",
+                + "AND court_status_desc = 'Open'",
             Integer.class
         )).isEqualTo(1);
         assertThat(jdbcTemplate.queryForObject(
             "SELECT COUNT(*) FROM contact_method WHERE contact_method_code = 'PHONE' "
-                + "AND language_code = 'EN' AND contact_method_desc = 'Phone'",
+                + "AND contact_method_desc = 'Phone'",
             Integer.class
         )).isEqualTo(1);
         assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM court_venue_name", Integer.class))
             .isEqualTo(8);
-        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM address", Integer.class))
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM court_venue_address", Integer.class))
             .isEqualTo(2);
-        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM contact_details", Integer.class))
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM court_venue_contact_details", Integer.class))
             .isEqualTo(1);
-        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM reference_codes", Integer.class))
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM court_venue_reference_code", Integer.class))
             .isEqualTo(2);
         assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM court_venue_url", Integer.class))
             .isEqualTo(4);

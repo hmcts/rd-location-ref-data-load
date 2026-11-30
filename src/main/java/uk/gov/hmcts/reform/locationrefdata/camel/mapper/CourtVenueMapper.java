@@ -26,7 +26,7 @@ public class CourtVenueMapper implements IMapper {
     public Map<String, Object> getMap(Object courtVenue) {
         CourtVenue courtVenueType = (CourtVenue) courtVenue;
 
-        Map<String, Object> courtVenueRow = CommonMapper.getMap(courtVenueType.getEpimmsId(),
+        Map<String, Object> courtVenueRow = CommonMapper.getMap(courtVenueType.getEpimsId(),
                                                                 courtVenueType.getRegionId(),
                                                                 courtVenueType.getClusterId(),
                                                                 courtVenueType.getPostcode(),
@@ -36,8 +36,8 @@ public class CourtVenueMapper implements IMapper {
                                                                 courtVenueType.getMrdUpdatedTime(),
                                                                 courtVenueType.getMrdDeletedTime());
 
-        courtVenueRow.put("epimms_id", trim(courtVenueType.getEpimmsId()));
-        courtVenueRow.put("epims_id", trim(courtVenueType.getEpimmsId()));
+        courtVenueRow.remove("epimms_id");
+        courtVenueRow.put("epims_id", trim(courtVenueType.getEpimsId()));
         courtVenueRow.put("region_id", trim(courtVenueType.getRegionId()));
         courtVenueRow.put("cluster_id", trim(courtVenueType.getClusterId()));
         courtVenueRow.put("site_name", courtVenueType.getSiteName());

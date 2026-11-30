@@ -39,10 +39,10 @@ public class CourtVenueFileDataStore {
             jobKey, key -> ConcurrentHashMap.newKeySet()
         );
         for (CourtVenue venue : courtVenues) {
-            String epimmsId = StringUtils.trim(venue.getEpimmsId());
+            String epimsId = StringUtils.trim(venue.getEpimsId());
             String serviceId = StringUtils.trim(venue.getServiceCode());
-            if (StringUtils.isNotBlank(epimmsId) && StringUtils.isNotBlank(serviceId)
-                && !seenKeys.add(epimmsId + "::" + serviceId)) {
+            if (StringUtils.isNotBlank(epimsId) && StringUtils.isNotBlank(serviceId)
+                && !seenKeys.add(epimsId + "::" + serviceId)) {
                 return false;
             }
         }

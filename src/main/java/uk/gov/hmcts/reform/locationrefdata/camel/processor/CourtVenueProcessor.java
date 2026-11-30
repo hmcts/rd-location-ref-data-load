@@ -69,7 +69,7 @@ public class CourtVenueProcessor extends JsrValidationBaseProcessor<CourtVenue>
     private String clusterQuery;
 
     @Value("${epimms-id-query}")
-    private String epimmsIdQuery;
+    private String epimsIdQuery;
 
     @Value("${mrd-building-location-id-query}")
     private String mrdBuildingLocationIdQuery;
@@ -80,8 +80,8 @@ public class CourtVenueProcessor extends JsrValidationBaseProcessor<CourtVenue>
     @Value("${service-code-query}")
     private String serviceCodeQuery;
 
-    @Value("${court-venue-epimms-service-query}")
-    private String courtVenueEpimmsServiceQuery;
+    @Value("${court-venue-epims-service-query}")
+    private String courtVenueEpimsServiceQuery;
 
     @Value("${court-venue-mrd-venue-service-query}")
     private String courtVenueMrdVenueServiceQuery;
@@ -225,7 +225,7 @@ public class CourtVenueProcessor extends JsrValidationBaseProcessor<CourtVenue>
             .forEach(zeroByteChar -> {
                 if (courtVenue.toString().contains(zeroByteChar)) {
                     zeroByteCharacterRecords.add(Pair.of(
-                        courtVenue.getEpimmsId() + "::" + courtVenue.getCourtTypeId(),
+                        courtVenue.getEpimsId() + "::" + courtVenue.getCourtTypeId(),
                         courtVenue.getRowId()
                     ));
                 }
@@ -261,13 +261,13 @@ public class CourtVenueProcessor extends JsrValidationBaseProcessor<CourtVenue>
     public void filterCourtVenuesForForeignKeyViolations(List<CourtVenue> validatedCourtVenues,
                                                           Exchange exchange) {
         if (isNotEmpty(validatedCourtVenues)) {
-            var epimmsIdList = getIdList(jdbcTemplate, epimmsIdQuery);
+            var epimsIdList = getIdList(jdbcTemplate, epimsIdQuery);
             checkForeignKeyConstraint(
                 validatedCourtVenues,
-                location -> checkIfValueNotInListIfPresent(location.getEpimmsId(), epimmsIdList),
+                location -> checkIfValueNotInListIfPresent(location.getEpimsId(), epimsIdList),
                 EPIMMS_ID, EPIMMS_ID_NOT_EXISTS,
                 new LogDto(
-                    "{}:: Number of valid court venues after applying the epimms Id check filter: {}",
+                    "{}:: Number of valid court venues after applying the epims Id check filter: {}",
                     logComponentName
                 ),
                 exchange, courtVenueJsrValidatorInitializer
@@ -350,14 +350,14 @@ public class CourtVenueProcessor extends JsrValidationBaseProcessor<CourtVenue>
             return;
         }
 
-        var validEpimmsKeys = getValidCourtVenueKeys(
-            getIdList(jdbcTemplate, courtVenueEpimmsServiceQuery),
+        var validEpimsKeys = getValidCourtVenueKeys(
+            getIdList(jdbcTemplate, courtVenueEpimsServiceQuery),
             validatedCourtVenues,
-            CourtVenue::getEpimmsId
+            CourtVenue::getEpimsId
         );
         checkForeignKeyConstraint(
             validatedCourtVenues,
-            location -> isValidReference(location.getServiceCode(), location.getParentLocation(), validEpimmsKeys),
+            location -> isValidReference(location.getServiceCode(), location.getParentLocation(), validEpimsKeys),
             PARENT_LOCATION, PARENT_LOCATION_NOT_EXISTS,
             new LogDto(
                 "{}:: Number of valid court venues after applying the parent location check filter: {}",

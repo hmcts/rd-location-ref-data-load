@@ -17,7 +17,7 @@ class CourtVenueMapperTest {
     @Test
     void testGetMap() {
         CourtVenue courtVenue = CourtVenue.builder()
-            .epimmsId("123456")
+            .epimsId("123456")
             .siteName("Test Site")
             .courtName("Test Court Name")
             .courtStatus("Open")
@@ -65,7 +65,6 @@ class CourtVenueMapperTest {
             .build();
 
         var expectedMap = new HashMap<String, Object>();
-        expectedMap.put("epimms_id", "123456");
         expectedMap.put("epims_id", "123456");
         expectedMap.put("site_name", "Test Site");
         expectedMap.put("court_name", "Test Court Name");

@@ -27,7 +27,7 @@ class CourtVenueTest {
             .courtOpenDate("courtOpenDate")
             .closedDate("closedDate")
             .clusterId("2")
-            .epimmsId("epimmsId")
+            .epimsId("epimmsId")
             .openForPublic("openForPublic")
             .phoneNumber("phoneNumber")
             .postcode("postcode")
@@ -51,7 +51,7 @@ class CourtVenueTest {
         assertEquals("courtOpenDate", courtVenue.getCourtOpenDate());
         assertEquals("closedDate", courtVenue.getClosedDate());
         assertEquals("2", courtVenue.getClusterId());
-        assertEquals("epimmsId", courtVenue.getEpimmsId());
+        assertEquals("epimmsId", courtVenue.getEpimsId());
         assertEquals("openForPublic", courtVenue.getOpenForPublic());
         assertEquals("phoneNumber", courtVenue.getPhoneNumber());
         assertEquals("postcode", courtVenue.getPostcode());
@@ -144,7 +144,7 @@ class CourtVenueTest {
             .courtOpenDate("courtOpenDate")
             .closedDate("closedDate")
             .clusterId("2")
-            .epimmsId("epimmsId")
+            .epimsId("epimmsId")
             .openForPublic("openForPublic")
             .phoneNumber("phoneNumber")
             .postcode("postcode")
@@ -181,7 +181,7 @@ class CourtVenueTest {
             .appealCentreVenueId("appealCentreVenueId")
             .toString();
 
-        assertEquals("CourtVenue.CourtVenueBuilder(epimmsId=epimmsId, siteName=siteName, "
+        assertEquals("CourtVenue.CourtVenueBuilder(epimsId=epimmsId, siteName=siteName, "
                          + "courtName=courtName, courtStatus=courtStatus, "
                          + "courtOpenDate=courtOpenDate, regionId=3, courtTypeId=1, "
                          + "clusterId=2, openForPublic=openForPublic, courtAddress=courtName, "
@@ -299,7 +299,7 @@ class CourtVenueTest {
 
     private CourtVenue withDate(BiConsumer<CourtVenue, String> setter, String value) {
         CourtVenue courtVenue = CourtVenue.builder()
-            .epimmsId("123456")
+            .epimsId("123456")
             .siteName("siteName")
             .openForPublic("Yes")
             .courtAddress("courtAddress")
@@ -312,7 +312,7 @@ class CourtVenueTest {
 
     private CourtVenue withEmail(BiConsumer<CourtVenue, String> setter, String value) {
         CourtVenue courtVenue = CourtVenue.builder()
-            .epimmsId("123456")
+            .epimsId("123456")
             .siteName("siteName")
             .openForPublic("Yes")
             .courtAddress("courtAddress")
@@ -325,7 +325,7 @@ class CourtVenueTest {
 
     private CourtVenue withServiceCode(String serviceCode) {
         return CourtVenue.builder()
-            .epimmsId("123456")
+            .epimsId("123456")
             .siteName("siteName")
             .openForPublic("Yes")
             .courtAddress("courtAddress")
@@ -337,7 +337,7 @@ class CourtVenueTest {
 
     private CourtVenue withMrdVenueId(String mrdVenueId) {
         return CourtVenue.builder()
-            .epimmsId("123456")
+            .epimsId("123456")
             .siteName("siteName")
             .openForPublic("Yes")
             .courtAddress("courtAddress")
@@ -348,7 +348,7 @@ class CourtVenueTest {
 
     private CourtVenue withFlag(BiConsumer<CourtVenue, String> setter, String value) {
         CourtVenue courtVenue = CourtVenue.builder()
-            .epimmsId("123456")
+            .epimsId("123456")
             .siteName("siteName")
             .openForPublic("Yes")
             .courtAddress("courtAddress")

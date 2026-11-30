@@ -57,7 +57,7 @@ public class CourtVenue extends CommonCsvField {
     @NotBlank
     @Size(max = 16)
     @Pattern(regexp = ALPHANUMERIC_UNDERSCORE_REGEX, message = INVALID_EPIMS_ID)
-    String epimmsId;
+    String epimsId;
 
     @DataField(pos = 2, columnName = "Site_Name")
     @NotBlank

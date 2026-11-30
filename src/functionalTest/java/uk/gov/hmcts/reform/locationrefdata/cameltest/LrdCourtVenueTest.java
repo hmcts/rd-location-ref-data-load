@@ -121,7 +121,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
         jobLauncherTestUtils.launchJob();
         //Validate Success Result
         validateLrdCourtVenueFile(jdbcTemplate, lrdCourtVenueSelectData, List.of(
-            CourtVenue.builder().epimmsId("123456").siteName("B Tribunal Hearing Centre")
+            CourtVenue.builder().epimsId("123456").siteName("B Tribunal Hearing Centre")
                 .courtName("B TRIBUNAL HEARING CENTRE").courtStatus("Open").regionId("7").courtTypeId("17")
                 .openForPublic("Yes").courtAddress("AB1,48 COURT STREET,LONDON").postcode("AB12 3AB")
                 .phoneNumber("").closedDate(null).courtLocationCode("").dxAddress("").welshSiteName("")
@@ -148,7 +148,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
         jobLauncherTestUtils.launchJob();
         //Validate Success Result
         validateLrdCourtVenueFile(jdbcTemplate, lrdCourtVenueSelectData, List.of(
-            CourtVenue.builder().epimmsId("123456").siteName("A Tribunal Hearing Centre")
+            CourtVenue.builder().epimsId("123456").siteName("A Tribunal Hearing Centre")
                 .courtName("A TRIBUNAL HEARING CENTRE").courtStatus("Open").regionId("7").courtTypeId("17")
                 .openForPublic("Yes").courtAddress("AB1,48 COURT STREET,LONDON").postcode("AB12 3AB")
                 .phoneNumber("01234567890").closedDate(null).courtLocationCode("").dxAddress("").welshSiteName("")
@@ -159,7 +159,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
                 .mrdVenueId("MRD-AAA-1").serviceUrl(COURT_URL).factUrl(COURT_URL)
                 .mrdCreatedTime("2022-04-01 02:00:01").mrdUpdatedTime("2022-04-01 02:00:02")
                 .mrdDeletedTime("2022-04-01 02:00:03").serviceCode("AAA1").build(),
-            CourtVenue.builder().epimmsId("123456").siteName("B Tribunal Hearing Centre")
+            CourtVenue.builder().epimsId("123456").siteName("B Tribunal Hearing Centre")
                 .courtName("B TRIBUNAL HEARING CENTRE").courtStatus("Open").regionId("7").courtTypeId("31")
                 .openForPublic("Yes").courtAddress("AB1,48 COURT STREET,LONDON").postcode("AB12 3AB")
                 .phoneNumber("").closedDate(null).courtLocationCode("").dxAddress("").welshSiteName("")
@@ -212,7 +212,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
         jobLauncherTestUtils.launchJob();
         //Validate Success Result
         validateLrdCourtVenueFile(jdbcTemplate, lrdCourtVenueSelectData, List.of(
-            CourtVenue.builder().epimmsId("123456").siteName("A Tribunal Hearing Centre")
+            CourtVenue.builder().epimsId("123456").siteName("A Tribunal Hearing Centre")
                 .courtName("A TRIBUNAL HEARING CENTRE").courtStatus("Open").regionId("7").courtTypeId("17")
                 .openForPublic("Yes").courtAddress("AB1,48 COURT STREET,LONDON").postcode("AB12 3AB")
                 .phoneNumber("").closedDate(null).courtLocationCode("").dxAddress("").welshSiteName("")
@@ -224,7 +224,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
                 .mrdCreatedTime("2022-04-01 02:00:01").mrdUpdatedTime("2022-04-01 02:00:02")
                 .mrdDeletedTime("2022-04-01 02:00:03")
                 .externalShortName("A TRIBUNAL HEARING CENTRE External").serviceCode("AAA1").build(),
-            CourtVenue.builder().epimmsId("123456").siteName("B Tribunal Hearing Centre")
+            CourtVenue.builder().epimsId("123456").siteName("B Tribunal Hearing Centre")
                 .courtName("B TRIBUNAL HEARING CENTRE").courtStatus("Open").regionId("7").courtTypeId("31")
                 .openForPublic("Yes").courtAddress("AB1,48 COURT STREET,LONDON").postcode("AB12 3AB")
                 .phoneNumber("").closedDate(null).courtLocationCode("").dxAddress("").welshSiteName("")
@@ -248,7 +248,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
         jobLauncherTestUtils.launchJob();
         //Validate Success Result
         validateLrdCourtVenueFile(jdbcTemplate, lrdCourtVenueSelectData, List.of(
-            CourtVenue.builder().epimmsId("123456").siteName("B Tribunal Hearing Centre")
+            CourtVenue.builder().epimsId("123456").siteName("B Tribunal Hearing Centre")
                 .courtName("B TRIBUNAL HEARING CENTRE").courtStatus("Open").regionId("7").courtTypeId("17")
                 .openForPublic("Yes").courtAddress("AB1,48 COURT STREET,LONDON").postcode("AB12 3AB")
                 .phoneNumber("").closedDate(null).courtLocationCode("").dxAddress("").welshSiteName("")
@@ -266,7 +266,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
     }
 
     private CourtVenue.CourtVenueBuilder minimalCourtVenueBuilder() {
-        return CourtVenue.builder().epimmsId("123456").siteName("A Tribunal Hearing Centre")
+        return CourtVenue.builder().epimsId("123456").siteName("A Tribunal Hearing Centre")
             .courtName("A TRIBUNAL HEARING CENTRE").courtStatus("Open").regionId("7").courtTypeId("17")
             .openForPublic("Yes").courtAddress("AB1,48 COURT STREET,LONDON").postcode("AB12 3AB")
             .phoneNumber("").courtLocationCode("").dxAddress("").welshSiteName("")
@@ -421,7 +421,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
         jobLauncherTestUtils.launchJob();
         //Validate Success Result
         validateLrdCourtVenueFile(jdbcTemplate, lrdCourtVenueSelectData, List.of(
-            CourtVenue.builder().epimmsId("123456").siteName("A Tribunal Hearing Centre")
+            CourtVenue.builder().epimsId("123456").siteName("A Tribunal Hearing Centre")
                 .courtName("A TRIBUNAL HEARING CENTRE").courtStatus("Open").regionId("7").courtTypeId("17")
                 .openForPublic("Yes").courtAddress("AB1,48 COURT STREET,LONDON").postcode("AB12 3AB")
                 .phoneNumber("").closedDate(null).courtLocationCode("").dxAddress("").welshSiteName("")

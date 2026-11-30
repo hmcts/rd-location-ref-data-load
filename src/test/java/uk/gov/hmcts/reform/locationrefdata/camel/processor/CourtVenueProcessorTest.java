@@ -155,7 +155,7 @@ class CourtVenueProcessorTest {
         List<CourtVenue> courtVenues = new ArrayList<>();
         courtVenues.add(
             CourtVenue.builder()
-                .epimmsId("4")
+                .epimsId("4")
                 .courtName("Test Court Name")
                 .courtStatus("Open")
                 .courtOpenDate("12/12/2012")
@@ -195,7 +195,7 @@ class CourtVenueProcessorTest {
         List<CourtVenue> courtVenues1 = new ArrayList<>();
         courtVenues1.add(
             CourtVenue.builder()
-                .epimmsId("4")
+                .epimsId("4")
                 .courtName("Test Court Name")
                 .courtStatus("Open")
                 .courtOpenDate("12/12/2012")
@@ -236,7 +236,7 @@ class CourtVenueProcessorTest {
         List<CourtVenue> courtVenues2 = new ArrayList<>();
         courtVenues2.add(
             CourtVenue.builder()
-                .epimmsId("epims123")
+                .epimsId("epims123")
                 .courtName("Test Court Name")
                 .courtStatus("Open")
                 .courtOpenDate("12/12/2012")
@@ -279,7 +279,7 @@ class CourtVenueProcessorTest {
         List<CourtVenue> courtVenues = new ArrayList<>();
         courtVenues.add(
             CourtVenue.builder()
-                .epimmsId("4")
+                .epimsId("4")
                 .courtName("Test Court Name")
                 .courtStatus("Open")
                 .courtOpenDate("12/12/2012")
@@ -321,7 +321,7 @@ class CourtVenueProcessorTest {
         List<CourtVenue> courtVenues = new ArrayList<>();
         courtVenues.add(
             CourtVenue.builder()
-                .epimmsId("1")
+                .epimsId("1")
                 .courtName("Test Court Name")
                 .courtStatus("Open")
                 .courtOpenDate("12/12/2012")
@@ -404,7 +404,7 @@ class CourtVenueProcessorTest {
     void testProcessWithSingleInvalidCourtVenue_InvalidRegionId() throws Exception {
         List<CourtVenue> courtVenues = ImmutableList.of(
             CourtVenue.builder()
-                .epimmsId("1")
+                .epimsId("1")
                 .courtName("Test Court Name")
                 .courtStatus("Open")
                 .courtOpenDate("12/12/2012")
@@ -437,7 +437,7 @@ class CourtVenueProcessorTest {
     void testProcessWithSingleInvalidCourtVenue_InvalidClusterId() throws Exception {
         List<CourtVenue> courtVenues = ImmutableList.of(
             CourtVenue.builder()
-                .epimmsId("1")
+                .epimsId("1")
                 .courtName("Test Court Name")
                 .courtStatus("Open")
                 .courtOpenDate("12/12/2012")
@@ -470,7 +470,7 @@ class CourtVenueProcessorTest {
     void testProcessWithSingleInvalidCourtVenue_InvalidEpimmsId() throws Exception {
         List<CourtVenue> courtVenues = ImmutableList.of(
             CourtVenue.builder()
-                .epimmsId("abc")
+                .epimsId("abc")
                 .courtName("Test Court Name")
                 .courtStatus("Open")
                 .courtOpenDate("12/12/2012")
@@ -503,7 +503,7 @@ class CourtVenueProcessorTest {
     void testProcessWithSingleInvalidCourtVenue_InvalidCourtTypeId() throws Exception {
         List<CourtVenue> courtVenues = ImmutableList.of(
             CourtVenue.builder()
-                .epimmsId("1")
+                .epimsId("1")
                 .courtName("Test Court Name")
                 .courtStatus("Open")
                 .courtOpenDate("12/12/2012")
@@ -536,7 +536,7 @@ class CourtVenueProcessorTest {
     void testProcessWithSingleInvalidCourtVenue_InvalidServiceCode() throws Exception {
         List<CourtVenue> courtVenues = ImmutableList.of(
             CourtVenue.builder()
-                .epimmsId("1")
+                .epimsId("1")
                 .courtName("Test Court Name")
                 .courtStatus("Open")
                 .courtOpenDate("12/12/2012")
@@ -680,7 +680,7 @@ class CourtVenueProcessorTest {
                                                 String districtRegistryVenueId,
                                                 String appealCentreVenueId) {
         return CourtVenue.builder()
-            .epimmsId("4")
+            .epimsId("4")
             .siteName("Test Site")
             .courtName("Test Court Name")
             .courtStatus("Open")
@@ -762,7 +762,7 @@ class CourtVenueProcessorTest {
 
     private CourtVenue courtVenueWithBlankServiceCode() {
         return CourtVenue.builder()
-            .epimmsId("3")
+            .epimsId("3")
             .siteName("Test Site3")
             .courtName("Test Court Name3")
             .courtStatus("Open")
@@ -787,7 +787,7 @@ class CourtVenueProcessorTest {
     private List<CourtVenue> getInvalidCourtVenues() {
         return ImmutableList.of(
             CourtVenue.builder()
-                .epimmsId("@£$%128")
+                .epimsId("@£$%128")
                 .courtName("Test Court Name")
                 .courtStatus("Open")
                 .courtOpenDate("12/12/2012")
@@ -812,7 +812,7 @@ class CourtVenueProcessorTest {
     private List<CourtVenue> getValidCourtVenues() {
         return ImmutableList.of(
             CourtVenue.builder()
-                .epimmsId("1")
+                .epimsId("1")
                 .siteName("Test Site")
                 .courtName("Test Court Name")
                 .courtStatus("Open")
@@ -833,7 +833,7 @@ class CourtVenueProcessorTest {
                 .welshCourtAddress("Test Welsh Court Address")
                 .build(),
             CourtVenue.builder()
-                .epimmsId("2")
+                .epimsId("2")
                 .siteName("Test Site1")
                 .courtName("Test Court Name1")
                 .courtStatus("Open")
@@ -859,7 +859,7 @@ class CourtVenueProcessorTest {
     private List<CourtVenue> getZeroDataCourtVenues() {
         return ImmutableList.of(
             CourtVenue.builder()
-                .epimmsId("123")
+                .epimsId("123")
                 .siteName("Test \u200BSite")
                 .courtName("Test Court Name")
                 .courtStatus("Open")
@@ -880,7 +880,7 @@ class CourtVenueProcessorTest {
                 .welshCourtAddress("Test Welsh Court Address")
                 .build(),
             CourtVenue.builder()
-                .epimmsId("2")
+                .epimsId("2")
                 .siteName("Test Site1")
                 .courtName("Test \u200BCourt Name1")
                 .courtStatus(" Open")

@@ -28,8 +28,8 @@ public final class LrdDataLoadConstants {
     public static final String REGION_ID_NOT_EXISTS = "region_id does not exist";
     public static final String CLUSTER_ID = "cluster_id";
     public static final String CLUSTER_ID_NOT_EXISTS = "cluster_id does not exist";
-    public static final String EPIMMS_ID = "epimms_id";
-    public static final String EPIMMS_ID_NOT_EXISTS = "epimms_id does not exist";
+    public static final String EPIMMS_ID = "epims_id";
+    public static final String EPIMMS_ID_NOT_EXISTS = "epims_id does not exist";
     public static final String MRD_BUILDING_LOCATION_ID = "mrd_building_location_id";
     public static final String MRD_BUILDING_LOCATION_ID_NOT_EXISTS =
         "mrd_building_location_id does not exist";

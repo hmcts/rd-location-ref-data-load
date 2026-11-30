@@ -101,11 +101,10 @@ class CourtVenueProcessorTest {
             dataQualityCheckConfiguration);
         setField(processor, "regionQuery", "ids");
         setField(processor, "clusterQuery", "ids");
-        setField(processor, "epimmsIdQuery", "ids");
+        setField(processor, "epimsIdQuery", "ids");
         setField(processor, "mrdBuildingLocationIdQuery", "mrdBuildingLocationIds");
         setField(processor, "courtTypeIdQuery", "ids");
         setField(processor, "serviceCodeQuery", "serviceCodes");
-        setField(processor, "courtVenueEpimmsServiceQuery", "courtVenueEpimmsServiceCodes");
         setField(processor, "courtVenueMrdVenueServiceQuery", "courtVenueMrdVenueServiceCodes");
         setField(processor, "applicationContext", applicationContext);
         setField(processor, "environment", environment);

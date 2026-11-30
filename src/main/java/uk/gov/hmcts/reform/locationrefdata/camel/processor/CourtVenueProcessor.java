@@ -142,9 +142,14 @@ public class CourtVenueProcessor extends JsrValidationBaseProcessor<CourtVenue>
             filterCourtVenuesWithBlankServiceCode(filteredCourtVenues, exchange);
 
         filterCourtVenuesForForeignKeyViolations(filteredCourtVenues, exchange);
-        filterCourtVenuesForReferenceViolations(filteredCourtVenues, exchange);
+        boolean invalidVenueReference = filterCourtVenuesForReferenceViolations(filteredCourtVenues, exchange);
 
         audit(courtVenueJsrValidatorInitializer, exchange);
+
+        if (invalidVenueReference) {
+            setFileStatus(exchange, applicationContext, FAILURE);
+            throw new RouteFailedException("Court Venue upload failed due to an invalid venue reference");
+        }
 
         if (filteredCourtVenues.isEmpty()) {
             log.error(" {} Court Venue upload failed as no valid records present::", logComponentName);
@@ -344,10 +349,10 @@ public class CourtVenueProcessor extends JsrValidationBaseProcessor<CourtVenue>
      * ServiceID. District_Registry_Venue_ID and Appeal_Centre_Venue_ID must reference an MRD_Venue_ID
      * that exists for the same ServiceID.
      */
-    private void filterCourtVenuesForReferenceViolations(List<CourtVenue> validatedCourtVenues,
-                                                          Exchange exchange) {
+    private boolean filterCourtVenuesForReferenceViolations(List<CourtVenue> validatedCourtVenues,
+                                                             Exchange exchange) {
         if (isEmpty(validatedCourtVenues)) {
-            return;
+            return false;
         }
 
         var validEpimsKeys = getValidCourtVenueKeys(
@@ -367,7 +372,7 @@ public class CourtVenueProcessor extends JsrValidationBaseProcessor<CourtVenue>
         );
 
         if (isEmpty(validatedCourtVenues)) {
-            return;
+            return false;
         }
 
         var validMrdVenueKeys = getValidCourtVenueKeys(
@@ -375,6 +380,7 @@ public class CourtVenueProcessor extends JsrValidationBaseProcessor<CourtVenue>
             validatedCourtVenues,
             CourtVenue::getMrdVenueId
         );
+        int recordsBeforeRegistryChecks = validatedCourtVenues.size();
         checkForeignKeyConstraint(
             validatedCourtVenues,
             location -> isValidReference(location.getServiceCode(), location.getDistrictRegistryVenueId(),
@@ -387,10 +393,12 @@ public class CourtVenueProcessor extends JsrValidationBaseProcessor<CourtVenue>
             exchange, courtVenueJsrValidatorInitializer
         );
 
+        boolean invalidRegistryReference = validatedCourtVenues.size() != recordsBeforeRegistryChecks;
         if (isEmpty(validatedCourtVenues)) {
-            return;
+            return invalidRegistryReference;
         }
 
+        int recordsBeforeAppealCentreCheck = validatedCourtVenues.size();
         checkForeignKeyConstraint(
             validatedCourtVenues,
             location -> isValidReference(location.getServiceCode(), location.getAppealCentreVenueId(),
@@ -402,6 +410,7 @@ public class CourtVenueProcessor extends JsrValidationBaseProcessor<CourtVenue>
             ),
             exchange, courtVenueJsrValidatorInitializer
         );
+        return invalidRegistryReference || validatedCourtVenues.size() != recordsBeforeAppealCentreCheck;
     }
 
     private Set<String> getValidCourtVenueKeys(List<String> existingKeys,
@@ -431,6 +440,6 @@ public class CourtVenueProcessor extends JsrValidationBaseProcessor<CourtVenue>
         if (StringUtils.isAnyBlank(trimmedServiceCode, trimmedId)) {
             return null;
         }
-        return trimmedServiceCode + "::" + trimmedId;
+        return trimmedId + "::" + trimmedServiceCode;
     }
 }

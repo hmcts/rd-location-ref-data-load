@@ -42,6 +42,10 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.util.ReflectionTestUtils.setField;
 import static uk.gov.hmcts.reform.data.ingestion.camel.util.MappingConstants.FAILURE;
 import static uk.gov.hmcts.reform.data.ingestion.camel.util.MappingConstants.ROUTE_DETAILS;
+import static uk.gov.hmcts.reform.locationrefdata.camel.constants.LrdDataLoadConstants.APPEAL_CENTRE_VENUE_ID;
+import static uk.gov.hmcts.reform.locationrefdata.camel.constants.LrdDataLoadConstants.APPEAL_CENTRE_VENUE_ID_NOT_EXISTS;
+import static uk.gov.hmcts.reform.locationrefdata.camel.constants.LrdDataLoadConstants.DISTRICT_REGISTRY_VENUE_ID;
+import static uk.gov.hmcts.reform.locationrefdata.camel.constants.LrdDataLoadConstants.DISTRICT_REGISTRY_VENUE_ID_NOT_EXISTS;
 import static uk.gov.hmcts.reform.locationrefdata.camel.constants.LrdDataLoadConstants.SERVICE_CODE;
 import static uk.gov.hmcts.reform.locationrefdata.camel.constants.LrdDataLoadConstants.SERVICE_CODE_BLANK;
 
@@ -574,23 +578,72 @@ class CourtVenueProcessorTest {
 
     @Test
     void testProcessFiltersCourtVenueWithParentLocationFromAnotherService() throws Exception {
-        CourtVenue invalidCourtVenue = courtVenueWithReferences("AAA2", "2", "MRD-AAA-1", "MRD-AAA-1");
+        CourtVenue invalidCourtVenue = courtVenueWithReferences("AAA2", "1", "MRD-AAA-2", "MRD-AAA-2");
 
         assertInvalidReferenceIsFiltered(invalidCourtVenue);
     }
 
     @Test
-    void testProcessFiltersCourtVenueWithDistrictRegistryFromAnotherService() throws Exception {
+    void testProcessRejectsCourtVenueWithDistrictRegistryFromAnotherService() throws Exception {
         CourtVenue invalidCourtVenue = courtVenueWithReferences("AAA1", "1", "MRD-AAA-2", "MRD-AAA-1");
 
-        assertInvalidReferenceIsFiltered(invalidCourtVenue);
+        assertInvalidReferenceFails(invalidCourtVenue);
     }
 
     @Test
-    void testProcessFiltersCourtVenueWithNonExistentAppealCentre() throws Exception {
-        CourtVenue invalidCourtVenue = courtVenueWithReferences("AAA2", "1", "MRD-AAA-1", "999");
+    void testProcessRejectsCourtVenueWithNonExistentAppealCentre() throws Exception {
+        CourtVenue invalidCourtVenue = courtVenueWithReferences("AAA2", "2", "MRD-AAA-2", "999");
 
-        assertInvalidReferenceIsFiltered(invalidCourtVenue);
+        assertInvalidReferenceFails(invalidCourtVenue);
+    }
+
+    @Test
+    void testProcessReportsInvalidDistrictRegistryVenueIdWithRowAndField() throws Exception {
+        CourtVenue invalidCourtVenue = courtVenueWithReferences("AAA1", "1", "999", "MRD-AAA-1");
+        setField(invalidCourtVenue, "rowId", 42L);
+
+        assertInvalidReferenceFails(invalidCourtVenue);
+
+        verify(courtVenueJsrValidatorInitializer).auditJsrExceptions(
+            eq(List.of(Pair.of("4", 42L))),
+            eq(DISTRICT_REGISTRY_VENUE_ID),
+            eq(DISTRICT_REGISTRY_VENUE_ID_NOT_EXISTS),
+            eq(exchange)
+        );
+    }
+
+    @Test
+    void testProcessReportsInvalidAppealCentreVenueIdWithRowAndField() throws Exception {
+        CourtVenue invalidCourtVenue = courtVenueWithReferences("AAA1", "1", "MRD-AAA-1", "999");
+        setField(invalidCourtVenue, "rowId", 42L);
+
+        assertInvalidReferenceFails(invalidCourtVenue);
+
+        verify(courtVenueJsrValidatorInitializer).auditJsrExceptions(
+            eq(List.of(Pair.of("4", 42L))),
+            eq(APPEAL_CENTRE_VENUE_ID),
+            eq(APPEAL_CENTRE_VENUE_ID_NOT_EXISTS),
+            eq(exchange)
+        );
+    }
+
+    @Test
+    void testProcessKeepsReferencesToExistingMrdVenuesForSameService() throws Exception {
+        CourtVenue venueWithExistingReferences =
+            courtVenueWithReferences("AAA1", "1", "MRD-AAA-3", "MRD-AAA-3");
+        List<CourtVenue> courtVenues = new ArrayList<>(getValidCourtVenues());
+        courtVenues.add(venueWithExistingReferences);
+
+        exchange.getIn().setBody(courtVenues);
+        doNothing().when(processor).audit(courtVenueJsrValidatorInitializer, exchange);
+        setJdbcTemplateResponse();
+        processor.process(exchange);
+
+        List<CourtVenue> actualCourtVenues = (List<CourtVenue>) exchange.getMessage().getBody();
+
+        assertThat(actualCourtVenues)
+            .hasSize(3)
+            .hasSameElementsAs(courtVenues);
     }
 
     @Test
@@ -672,6 +725,19 @@ class CourtVenueProcessorTest {
         assertThat(actualCourtVenues)
             .hasSize(2)
             .hasSameElementsAs(getValidCourtVenues());
+    }
+
+    private void assertInvalidReferenceFails(CourtVenue invalidCourtVenue) throws Exception {
+        List<CourtVenue> courtVenues = new ArrayList<>(getValidCourtVenues());
+        courtVenues.add(invalidCourtVenue);
+
+        exchange.getIn().setBody(courtVenues);
+        doNothing().when(processor).audit(courtVenueJsrValidatorInitializer, exchange);
+        doNothing().when(processor).setFileStatus(exchange, applicationContext, FAILURE);
+        setJdbcTemplateResponse();
+
+        assertThrows(RouteFailedException.class, () -> processor.process(exchange));
+        verify(processor).setFileStatus(exchange, applicationContext, FAILURE);
     }
 
     private CourtVenue courtVenueWithReferences(String serviceCode,
@@ -910,7 +976,7 @@ class CourtVenueProcessorTest {
         lenient().when(jdbcTemplate.queryForList("courtVenueEpimmsServiceCodes", String.class))
             .thenReturn(ImmutableList.of("1::AAA1", "2::AAA2"));
         lenient().when(jdbcTemplate.queryForList("courtVenueMrdVenueServiceCodes", String.class))
-            .thenReturn(ImmutableList.of("MRD-AAA-1::AAA1", "MRD-AAA-2::AAA2"));
+            .thenReturn(ImmutableList.of("MRD-AAA-1::AAA1", "MRD-AAA-2::AAA2", "MRD-AAA-3::AAA1"));
         lenient().when(jdbcTemplate.queryForList("mrdBuildingLocationIds", String.class))
             .thenReturn(ImmutableList.of("34567"));
     }

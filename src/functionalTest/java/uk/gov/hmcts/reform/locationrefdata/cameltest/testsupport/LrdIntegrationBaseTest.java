@@ -144,7 +144,9 @@ public abstract class LrdIntegrationBaseTest {
     }
 
     private void processCourtVenue(CourtVenue courtVenue) {
-        if (courtVenue.getOpenForPublic().equalsIgnoreCase("t")) {
+        String openForPublic = courtVenue.getOpenForPublic();
+        if ("t".equalsIgnoreCase(openForPublic) || "y".equalsIgnoreCase(openForPublic)
+            || "yes".equalsIgnoreCase(openForPublic) || "true".equalsIgnoreCase(openForPublic)) {
             courtVenue.setOpenForPublic("Yes");
         } else {
             courtVenue.setOpenForPublic("No");

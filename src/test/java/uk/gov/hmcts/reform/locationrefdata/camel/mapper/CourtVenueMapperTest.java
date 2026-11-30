@@ -74,7 +74,7 @@ class CourtVenueMapperTest {
         expectedMap.put("region_id", "1");
         expectedMap.put("court_type_id", "2");
         expectedMap.put("cluster_id", "3");
-        expectedMap.put("open_for_public", "Yes");
+        expectedMap.put("open_for_public", "Y");
         expectedMap.put("court_address", "Test Court Address");
         expectedMap.put("postcode", "ABC 123");
         expectedMap.put("phone_number", "12343434");

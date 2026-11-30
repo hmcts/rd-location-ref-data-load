@@ -11,6 +11,17 @@ import static uk.gov.hmcts.reform.locationrefdata.camel.util.LrdLoadUtils.trim;
 @Component
 public class CourtVenueMapper implements IMapper {
 
+    private String toYN(String value) {
+        String trimmed = trim(value);
+        if ("YES".equalsIgnoreCase(trimmed) || "Y".equalsIgnoreCase(trimmed) || "TRUE".equalsIgnoreCase(trimmed)) {
+            return "Y";
+        }
+        if ("NO".equalsIgnoreCase(trimmed) || "N".equalsIgnoreCase(trimmed) || "FALSE".equalsIgnoreCase(trimmed)) {
+            return "N";
+        }
+        return trimmed;
+    }
+
     @Override
     public Map<String, Object> getMap(Object courtVenue) {
         CourtVenue courtVenueType = (CourtVenue) courtVenue;
@@ -34,7 +45,7 @@ public class CourtVenueMapper implements IMapper {
         courtVenueRow.put("court_status", trim(courtVenueType.getCourtStatus()));
         courtVenueRow.put("court_open_date", courtVenueType.getCourtOpenDate());
         courtVenueRow.put("court_type_id", courtVenueType.getCourtTypeId());
-        courtVenueRow.put("open_for_public", trim(courtVenueType.getOpenForPublic()));
+        courtVenueRow.put("open_for_public", toYN(courtVenueType.getOpenForPublic()));
         courtVenueRow.put("court_address", courtVenueType.getCourtAddress());
         courtVenueRow.put("postcode", trim(courtVenueType.getPostcode()));
         courtVenueRow.put("phone_number", trim(courtVenueType.getPhoneNumber()));

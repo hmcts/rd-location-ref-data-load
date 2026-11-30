@@ -249,10 +249,12 @@ public class CourtVenue extends CommonCsvField {
 
     @DataField(pos = 43, columnName = "District_Registry_Venue_ID")
     @Size(max = 16)
+    @Pattern(regexp = "^$|" + MRD_VENUE_ID_REGEX, message = INVALID_MRD_VENUE_ID)
     String districtRegistryVenueId;
 
     @DataField(pos = 44, columnName = "Appeal_Centre_Venue_ID")
     @Size(max = 16)
+    @Pattern(regexp = "^$|" + MRD_VENUE_ID_REGEX, message = INVALID_MRD_VENUE_ID)
     String appealCentreVenueId;
 
     @DataField(pos = 45, columnName = "District_Registry_Site_Name")

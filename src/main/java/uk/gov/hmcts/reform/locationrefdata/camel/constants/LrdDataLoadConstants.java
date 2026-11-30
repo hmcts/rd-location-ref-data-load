@@ -21,7 +21,7 @@ public final class LrdDataLoadConstants {
     public static final String INVALID_SERVICE_ID =
         "ServiceID is invalid - should be 3 uppercase letters followed by a digit";
     public static final String INVALID_MRD_VENUE_ID =
-        "MRD_Venue_ID is invalid - should be MRD- followed by 3 uppercase letters, a hyphen and numbers";
+        "Invalid format: expected MRD- followed by 3 uppercase letters, a hyphen and numbers";
     public static final String INVALID_EMAIL = "Email format is invalid";
     public static final String IS_READY_TO_AUDIT = "IS_READY_TO_AUDIT";
     public static final String REGION_ID = "region_id";

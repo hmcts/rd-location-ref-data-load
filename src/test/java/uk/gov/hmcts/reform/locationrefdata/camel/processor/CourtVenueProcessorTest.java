@@ -592,14 +592,14 @@ class CourtVenueProcessorTest {
 
     @Test
     void testProcessRejectsCourtVenueWithNonExistentAppealCentre() throws Exception {
-        CourtVenue invalidCourtVenue = courtVenueWithReferences("AAA2", "2", "MRD-AAA-2", "999");
+        CourtVenue invalidCourtVenue = courtVenueWithReferences("AAA2", "2", "MRD-AAA-2", "MRD-AAA-999");
 
         assertInvalidReferenceFails(invalidCourtVenue);
     }
 
     @Test
     void testProcessReportsInvalidDistrictRegistryVenueIdWithRowAndField() throws Exception {
-        CourtVenue invalidCourtVenue = courtVenueWithReferences("AAA1", "1", "999", "MRD-AAA-1");
+        CourtVenue invalidCourtVenue = courtVenueWithReferences("AAA1", "1", "MRD-AAA-999", "MRD-AAA-1");
         setField(invalidCourtVenue, "rowId", 42L);
 
         assertInvalidReferenceFails(invalidCourtVenue);
@@ -614,7 +614,7 @@ class CourtVenueProcessorTest {
 
     @Test
     void testProcessReportsInvalidAppealCentreVenueIdWithRowAndField() throws Exception {
-        CourtVenue invalidCourtVenue = courtVenueWithReferences("AAA1", "1", "MRD-AAA-1", "999");
+        CourtVenue invalidCourtVenue = courtVenueWithReferences("AAA1", "1", "MRD-AAA-1", "MRD-AAA-999");
         setField(invalidCourtVenue, "rowId", 42L);
 
         assertInvalidReferenceFails(invalidCourtVenue);

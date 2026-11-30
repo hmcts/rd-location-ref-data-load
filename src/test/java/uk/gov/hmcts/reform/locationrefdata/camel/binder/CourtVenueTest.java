@@ -10,6 +10,7 @@ import java.util.function.BiConsumer;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static uk.gov.hmcts.reform.locationrefdata.camel.constants.LrdDataLoadConstants.INVALID_MRD_VENUE_ID;
 
 class CourtVenueTest {
 
@@ -262,6 +263,34 @@ class CourtVenueTest {
     }
 
     @Test
+    void testDistrictRegistryVenueIdFormat() {
+        Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
+
+        assertTrue(validator.validate(withDistrictRegistryVenueId("MRD-AAA-1")).isEmpty());
+        assertTrue(validator.validate(withDistrictRegistryVenueId("")).isEmpty());
+        assertTrue(validator.validate(withDistrictRegistryVenueId(null)).isEmpty());
+
+        var violations = validator.validate(withDistrictRegistryVenueId("invalid"));
+        assertTrue(violations.stream().anyMatch(violation ->
+            violation.getPropertyPath().toString().equals("districtRegistryVenueId")
+                && violation.getMessage().equals(INVALID_MRD_VENUE_ID)));
+    }
+
+    @Test
+    void testAppealCentreVenueIdFormat() {
+        Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
+
+        assertTrue(validator.validate(withAppealCentreVenueId("MRD-AAA-1")).isEmpty());
+        assertTrue(validator.validate(withAppealCentreVenueId("")).isEmpty());
+        assertTrue(validator.validate(withAppealCentreVenueId(null)).isEmpty());
+
+        var violations = validator.validate(withAppealCentreVenueId("invalid"));
+        assertTrue(violations.stream().anyMatch(violation ->
+            violation.getPropertyPath().toString().equals("appealCentreVenueId")
+                && violation.getMessage().equals(INVALID_MRD_VENUE_ID)));
+    }
+
+    @Test
     void testDateFieldsOnlyAcceptDdMmYyyyOrBlank() {
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
         List<BiConsumer<CourtVenue, String>> dateSetters = List.of(
@@ -343,6 +372,30 @@ class CourtVenueTest {
             .courtAddress("courtAddress")
             .postcode("postcode")
             .mrdVenueId(mrdVenueId)
+            .build();
+    }
+
+    private CourtVenue withDistrictRegistryVenueId(String venueId) {
+        return CourtVenue.builder()
+            .epimsId("123456")
+            .siteName("siteName")
+            .openForPublic("Yes")
+            .courtAddress("courtAddress")
+            .postcode("postcode")
+            .mrdVenueId("MRD-AAA-9")
+            .districtRegistryVenueId(venueId)
+            .build();
+    }
+
+    private CourtVenue withAppealCentreVenueId(String venueId) {
+        return CourtVenue.builder()
+            .epimsId("123456")
+            .siteName("siteName")
+            .openForPublic("Yes")
+            .courtAddress("courtAddress")
+            .postcode("postcode")
+            .mrdVenueId("MRD-AAA-9")
+            .appealCentreVenueId(venueId)
             .build();
     }
 

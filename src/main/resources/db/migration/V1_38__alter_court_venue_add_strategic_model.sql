@@ -101,16 +101,6 @@ BEGIN
 END $$;
 
 
-DO $$
-BEGIN
-    IF NOT EXISTS (
-        SELECT 1 FROM pg_constraint WHERE conname = 'court_venue_parent_venue_id_fk'
-    ) THEN
-        ALTER TABLE court_venue ADD CONSTRAINT court_venue_parent_venue_id_fk
-        FOREIGN KEY (parent_venue_id) REFERENCES court_venue(mrd_venue_id);
-    END IF;
-END $$;
-
 ALTER TABLE court_venue DROP COLUMN IF EXISTS epimms_id;
 
 ALTER TABLE court_venue

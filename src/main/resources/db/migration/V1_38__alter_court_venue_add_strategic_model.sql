@@ -104,17 +104,9 @@ END $$;
 DO $$
 BEGIN
     IF NOT EXISTS (
-        SELECT 1 FROM pg_constraint WHERE conname = 'court_venue_epims_service_uq'
+        SELECT 1 FROM pg_constraint WHERE conname = 'court_location_unique'
     ) THEN
-        ALTER TABLE court_venue ADD CONSTRAINT court_venue_epims_service_uq UNIQUE (epimms_id, service_code);
-    END IF;
-END $$;
-DO $$
-BEGIN
-    IF NOT EXISTS (
-        SELECT 1 FROM pg_constraint WHERE conname = 'court_venue_epims_id_service_uq'
-    ) THEN
-        ALTER TABLE court_venue ADD CONSTRAINT court_venue_epims_id_service_uq UNIQUE (epims_id, service_code);
+        ALTER TABLE court_venue ADD CONSTRAINT court_location_unique UNIQUE (epimms_id, service_code);
     END IF;
 END $$;
 
@@ -217,19 +209,6 @@ CREATE TABLE IF NOT EXISTS court_name_type (
     court_name_type_desc_cy VARCHAR(256),
     CONSTRAINT court_name_type_pk PRIMARY KEY (court_name_type)
 );
-
-INSERT INTO court_name_type (court_name_type, court_name_type_desc, court_name_type_desc_cy)
-VALUES
-    ('SITE', 'Site', NULL),
-    ('COURT', 'Court', NULL),
-    ('VENUE', 'Venue', NULL),
-    ('EXTERNAL_SHORT', 'External Short', NULL),
-    ('DISTRICT_REGISTRY_SITE', 'District Registry Site', NULL),
-    ('DISTRICT_REGISTRY_EXTERNAL_SHORT', 'District Registry External Short', NULL)
-ON CONFLICT (court_name_type) DO UPDATE
-SET court_name_type_desc = EXCLUDED.court_name_type_desc,
-    court_name_type_desc_cy = EXCLUDED.court_name_type_desc_cy;
-
 CREATE TABLE IF NOT EXISTS contact_method (
     contact_method_code VARCHAR(64) NOT NULL,
     contact_method_desc VARCHAR(256),

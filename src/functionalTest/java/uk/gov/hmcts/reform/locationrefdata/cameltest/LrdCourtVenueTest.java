@@ -295,8 +295,8 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
         //Validates Success Audit
         validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "PartialSuccess", UPLOAD_COURT_FILE_NAME);
         Quartet<String, String, String, Long> quartet1 =
-            Quartet.with("epimmsId", INVALID_EPIMS_ID, "", 3L);
-        Quartet<String, String, String, Long> quartet2 = Quartet.with("epimmsId", "must not be blank", "", 3L);
+            Quartet.with("epimsId", INVALID_EPIMS_ID, "", 3L);
+        Quartet<String, String, String, Long> quartet2 = Quartet.with("epimsId", "must not be blank", "", 3L);
         validateLrdServiceFileJsrException(jdbcTemplate, orderedExceptionQuery, 4,
                                            COURT_VENUE_TABLE_NAME, quartet1, quartet2);
     }

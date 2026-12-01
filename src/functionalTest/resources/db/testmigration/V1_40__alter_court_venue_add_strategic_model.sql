@@ -1,46 +1,12 @@
 ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS court_status_code VARCHAR(32);
 
-DO $$
-BEGIN
-    IF NOT EXISTS (
-        SELECT 1 FROM information_schema.columns
-        WHERE table_name = 'court_venue' AND column_name = 'epims_id'
-    ) THEN
-        ALTER TABLE court_venue ADD COLUMN epims_id VARCHAR(16);
-    END IF;
-    UPDATE court_venue SET epims_id = epimms_id WHERE epims_id IS NULL;
-END $$;
-
-DO $$
-BEGIN
-    IF EXISTS (
-        SELECT 1 FROM information_schema.columns
-        WHERE table_name = 'court_venue' AND column_name = 'mrd_building_location_id'
-    ) AND NOT EXISTS (
-        SELECT 1 FROM information_schema.columns
-        WHERE table_name = 'court_venue' AND column_name = 'mrd_build_location_id'
-    ) THEN
-        ALTER TABLE court_venue RENAME COLUMN mrd_building_location_id TO mrd_build_location_id;
-    END IF;
-END $$;
-ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS mrd_build_location_id VARCHAR(50);
+ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS mrd_building_location_id VARCHAR(50);
 ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS district_registry_venue_id VARCHAR(16);
 ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS appeal_centre_venue_id VARCHAR(16);
 ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS is_address VARCHAR(255);
 ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS parent_venue_id VARCHAR(50);
 
 DROP VIEW IF EXISTS rdlocationreport.vw_court_venue;
-DO $$
-BEGIN
-    IF EXISTS (
-        SELECT 1 FROM information_schema.columns
-        WHERE table_name = 'court_venue' AND column_name = 'open_for_public' AND data_type = 'boolean'
-    ) THEN
-        ALTER TABLE court_venue ALTER COLUMN open_for_public TYPE VARCHAR(1)
-        USING CASE WHEN open_for_public IS TRUE THEN 'Y' WHEN open_for_public IS FALSE THEN 'N' ELSE NULL END;
-    END IF;
-END $$;
-
 
 UPDATE court_venue
 SET mrd_venue_id = NULL
@@ -99,8 +65,6 @@ BEGIN
             ADD CONSTRAINT court_venue_id_uq UNIQUE (court_venue_id);
     END IF;
 END $$;
-
-ALTER TABLE court_venue DROP COLUMN IF EXISTS epimms_id;
 
 ALTER TABLE court_venue
     ADD CONSTRAINT court_venue_pk PRIMARY KEY (mrd_venue_id);

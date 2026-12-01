@@ -15,6 +15,13 @@ class CourtVenueMapperTest {
     CourtVenueMapper courtVenueMapper = spy(new CourtVenueMapper());
 
     @Test
+    void mapsOpenForPublicNoToFalse() {
+        CourtVenue courtVenue = CourtVenue.builder().openForPublic("No").build();
+
+        assertEquals(false, courtVenueMapper.getMap(courtVenue).get("open_for_public"));
+    }
+
+    @Test
     void testGetMap() {
         CourtVenue courtVenue = CourtVenue.builder()
             .epimsId("123456")
@@ -65,7 +72,7 @@ class CourtVenueMapperTest {
             .build();
 
         var expectedMap = new HashMap<String, Object>();
-        expectedMap.put("epims_id", "123456");
+        expectedMap.put("epimms_id", "123456");
         expectedMap.put("site_name", "Test Site");
         expectedMap.put("court_name", "Test Court Name");
         expectedMap.put("court_status", "Open");
@@ -73,7 +80,7 @@ class CourtVenueMapperTest {
         expectedMap.put("region_id", "1");
         expectedMap.put("court_type_id", "2");
         expectedMap.put("cluster_id", "3");
-        expectedMap.put("open_for_public", "Y");
+        expectedMap.put("open_for_public", true);
         expectedMap.put("court_address", "Test Court Address");
         expectedMap.put("postcode", "ABC 123");
         expectedMap.put("phone_number", "12343434");
@@ -94,7 +101,6 @@ class CourtVenueMapperTest {
         expectedMap.put("uprn", "uprn123");
         expectedMap.put("venue_ou_code", "venueOuCode1");
         expectedMap.put("mrd_building_location_id", "34567");
-        expectedMap.put("mrd_build_location_id", "34567");
         expectedMap.put("mrd_venue_id", "MRD-AAA-1");
         expectedMap.put("service_url", "serviceUrl1");
         expectedMap.put("fact_url", "factUrl1");

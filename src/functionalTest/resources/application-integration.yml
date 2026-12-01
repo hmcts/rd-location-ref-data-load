@@ -123,7 +123,7 @@ lrd-building-location-select-query: SELECT * FROM building_location
 
 lrd-select-sql: SELECT * FROM service_to_ccd_case_type_assoc
 lrd-court-venue-select-sql: SELECT *, epimms_id AS epims_id FROM court_venue
-x
+
 exception-select-query: SELECT * FROM  dataload_exception_records
 ordered-exception-select-query: SELECT * FROM  dataload_exception_records order by error_description
 

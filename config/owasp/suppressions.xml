@@ -1,13 +1,93 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
   <!--
-    Reviewed 2026-12-02 after Spring Boot 4.1.3 migration:
-    - CVE-2026-66299 (Tomcat WebSocket chat example): fixed in Tomcat 11.0.25+;
-      runtime now uses tomcat-embed 11.0.27 from Boot 4.1.3.
-    - Spring Framework CVEs previously suppressed for Boot 3 / Framework 6.2
-      (including CVE-2026-59313 / CVE-2026-59314 and the DTSRD-6681 set):
-      fixed in Spring Framework 7.0.9+; runtime now uses 7.0.11.
-    Re-run dependencyCheckAnalyze after dependency changes; add time-bounded
-    suppressions only with advisory evidence and an owner/removal condition.
+    Reviewed 2026-12-02 after Spring Boot 4.1.3 / data-ingestion-lib 0.6.0.10_cme-1190_rc1.
+    Prefer upgrades over suppressions. Entries below are verified false positives or
+    already-patched lines still flagged by broad CPE matching. Re-check on the next
+    dependency bump; until dates force revisit.
   -->
+
+  <!--
+    CVE-2024-9329 / CVE-2026-2586 / CVE-2026-2587 are Eclipse GlassFish CVEs.
+    Dependency-Check maps glassfish.jaxb / rngom / jaxb-osgi to the GlassFish CPE
+    (known FP: dependency-check/DependencyCheck#8612). This app uses JAXB via Camel
+    xml-jaxb / jaxb-runtime 4.0.9, not Eclipse GlassFish server.
+  -->
+  <suppress until="2027-06-01">
+    <notes><![CDATA[
+      False positive: GlassFish server CVEs matched to JAXB/rngom artifacts via CPE.
+      See https://github.com/dependency-check/DependencyCheck/issues/8612
+      Resolved: org.glassfish.jaxb:jaxb-runtime/jaxb-core 4.0.9 (Camel 4.23),
+      com.sun.xml.bind:jaxb-osgi 4.0.9 (transitive from data-ingestion-lib).
+    ]]></notes>
+    <packageUrl regex="true">^pkg:maven/(org\.glassfish\.jaxb/.*|com\.sun\.xml\.bind/.*|com\.sun\.xml\.bind\.external/rngom)@.*$</packageUrl>
+    <cve>CVE-2024-9329</cve>
+    <cve>CVE-2026-2586</cve>
+    <cve>CVE-2026-2587</cve>
+  </suppress>
+  <suppress until="2027-06-01">
+    <notes><![CDATA[
+      False positive: same GlassFish CVEs via eclipse:glassfish CPE on JAXB jars.
+    ]]></notes>
+    <cpe>cpe:/a:eclipse:glassfish</cpe>
+    <cve>CVE-2024-9329</cve>
+    <cve>CVE-2026-2586</cve>
+    <cve>CVE-2026-2587</cve>
+  </suppress>
+
+  <!--
+    CVE-2026-33117 affects com.azure:azure-security-keyvault-keys &lt; 4.10.6 only.
+    Not on runtimeClasspath (dependencyInsight: no matching dependency). Matched via
+    broad microsoft:azure_sdk_for_java CPE on azure-core / azure-identity / storage.
+  -->
+  <suppress until="2027-06-01">
+    <notes><![CDATA[
+      False positive: CVE-2026-33117 is fixed in azure-security-keyvault-keys 4.10.6;
+      that artifact is not on this project's runtime classpath. Matched via broad
+      Azure SDK for Java CPE on azure-core / azure-identity / azure-storage-blob /
+      azure-json / azure-core-http-netty.
+    ]]></notes>
+    <packageUrl regex="true">^pkg:maven/com\.azure/(azure-core|azure-core-http-netty|azure-identity|azure-json|azure-xml|azure-storage-blob|azure-storage-common|azure-storage-internal-avro)@.*$</packageUrl>
+    <cve>CVE-2026-33117</cve>
+  </suppress>
+
+  <!--
+    CVE-2024-35255 fixed in msal4j &gt;= 1.15.1 and azure-identity &gt;= 1.12.2.
+    Resolved: azure-identity 1.18.1, msal4j 1.23.1.
+  -->
+  <suppress until="2027-06-01">
+    <notes><![CDATA[
+      Already patched / CPE false positive: CVE-2024-35255 fixed in msal4j 1.15.1+
+      and azure-identity 1.12.2+. Resolved versions are 1.23.1 / 1.18.1.
+    ]]></notes>
+    <packageUrl regex="true">^pkg:maven/(com\.azure/azure-identity|com\.microsoft\.azure/msal4j(-persistence-extension)?)@.*$</packageUrl>
+    <cve>CVE-2024-35255</cve>
+  </suppress>
+
+  <!--
+    CVE-2023-36415 fixed in azure-identity Java &gt;= 1.10.2.
+    Resolved: azure-identity 1.18.1. ODC still flags via CPE version matching.
+  -->
+  <suppress until="2027-06-01">
+    <notes><![CDATA[
+      Already patched / CPE false positive: CVE-2023-36415 fixed in azure-identity
+      Java 1.10.2+. Resolved version is 1.18.1 (via camel-azure-storage-blob).
+    ]]></notes>
+    <packageUrl regex="true">^pkg:maven/com\.azure/azure-identity@.*$</packageUrl>
+    <cve>CVE-2023-36415</cve>
+  </suppress>
+
+  <!--
+    CVE-2025-15104 is Nu Html Checker (nu.validator:validator) SSRF.
+    Dependency-Check maps it onto Camel validator modules by name/CPE.
+  -->
+  <suppress until="2027-06-01">
+    <notes><![CDATA[
+      False positive: CVE-2025-15104 applies to nu.validator:validator (HTML checker),
+      not Apache Camel camel-validator / camel-bean-validator. Matched libraries are
+      Camel 4.23 validator modules from data-ingestion-lib.
+    ]]></notes>
+    <packageUrl regex="true">^pkg:maven/org\.apache\.camel(\.springboot)?/(camel-validator|camel-bean-validator|camel-validator-starter)@.*$</packageUrl>
+    <cve>CVE-2025-15104</cve>
+  </suppress>
 </suppressions>

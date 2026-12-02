@@ -6,7 +6,7 @@ import org.javatuples.Quartet;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.batch.test.JobLauncherTestUtils;
+import org.springframework.batch.test.JobOperatorTestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -75,7 +75,7 @@ public abstract class LrdIntegrationBaseTest {
     protected IEmailService emailService;
 
     @Autowired
-    protected JobLauncherTestUtils jobLauncherTestUtils;
+    protected JobOperatorTestUtils jobOperatorTestUtils;
 
     @Value("${exception-select-query}")
     protected String exceptionQuery;

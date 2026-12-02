@@ -2,7 +2,7 @@ package uk.gov.hmcts.reform.locationrefdata.camel.listener;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.batch.core.JobExecution;
+import org.springframework.batch.core.job.JobExecution;
 import uk.gov.hmcts.reform.data.ingestion.camel.service.ArchivalBlobServiceImpl;
 import uk.gov.hmcts.reform.data.ingestion.camel.service.IArchivalBlobService;
 

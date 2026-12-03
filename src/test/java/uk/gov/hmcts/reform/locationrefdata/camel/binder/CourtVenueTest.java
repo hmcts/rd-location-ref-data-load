@@ -233,6 +233,18 @@ class CourtVenueTest {
     }
 
     @Test
+    void testOpenForPublicOnlyAcceptsYesOrNo() {
+        Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
+
+        assertTrue(validator.validate(withOpenForPublic("Yes")).isEmpty());
+        assertTrue(validator.validate(withOpenForPublic("No")).isEmpty());
+        assertTrue(validator.validate(withOpenForPublic("yes")).isEmpty());
+        assertTrue(validator.validate(withOpenForPublic("NO")).isEmpty());
+        assertFalse(validator.validate(withOpenForPublic("Y")).isEmpty());
+        assertFalse(validator.validate(withOpenForPublic("")).isEmpty());
+    }
+
+    @Test
     void testServiceCodeFormat() {
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
 
@@ -410,5 +422,16 @@ class CourtVenueTest {
             .build();
         setter.accept(courtVenue, value);
         return courtVenue;
+    }
+
+    private CourtVenue withOpenForPublic(String value) {
+        return CourtVenue.builder()
+            .epimsId("123456")
+            .siteName("siteName")
+            .openForPublic(value)
+            .courtAddress("courtAddress")
+            .postcode("postcode")
+            .mrdVenueId("MRD-AAA-9")
+            .build();
     }
 }

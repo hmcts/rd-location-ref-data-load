@@ -1,10 +1,9 @@
 ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS court_status_code VARCHAR(32);
 
-ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS mrd_building_location_id VARCHAR(50);
 ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS district_registry_venue_id VARCHAR(16);
 ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS appeal_centre_venue_id VARCHAR(16);
-ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS is_address VARCHAR(255);
-ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS parent_venue_id VARCHAR(50);
+ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS dx_address VARCHAR(255);
+ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS parent_venue_id VARCHAR(16);
 
 DROP VIEW IF EXISTS rdlocationreport.vw_court_venue;
 
@@ -39,9 +38,6 @@ ALTER TABLE court_district_civil_jurisdiction_assoc
     DROP CONSTRAINT IF EXISTS dcj_court_location_id_fk;
 
 ALTER TABLE court_venue
-    DROP CONSTRAINT IF EXISTS court_location_unique;
-
-ALTER TABLE court_venue
     DROP CONSTRAINT IF EXISTS court_id_pk;
 
 ALTER TABLE court_venue
@@ -65,6 +61,7 @@ BEGIN
             ADD CONSTRAINT court_venue_id_uq UNIQUE (court_venue_id);
     END IF;
 END $$;
+
 
 ALTER TABLE court_venue
     ADD CONSTRAINT court_venue_pk PRIMARY KEY (mrd_venue_id);
@@ -139,10 +136,12 @@ END $$;
 CREATE TABLE IF NOT EXISTS court_venue_reference_code (
     mrd_venue_id VARCHAR(16) NOT NULL,
     reference_code_type VARCHAR(64) NOT NULL,
-    reference_code VARCHAR(256) NOT NULL,
+    reference_code VARCHAR(16) NOT NULL,
     CONSTRAINT court_venue_reference_code_pk PRIMARY KEY (mrd_venue_id, reference_code_type),
     CONSTRAINT court_venue_reference_code_mrd_venue_id_fk FOREIGN KEY (mrd_venue_id)
-        REFERENCES court_venue (mrd_venue_id)
+        REFERENCES court_venue (mrd_venue_id),
+    CONSTRAINT court_venue_reference_code_type_fk FOREIGN KEY (reference_code_type)
+        REFERENCES reference_code_type (reference_code_type)
 );
 
 CREATE TABLE IF NOT EXISTS court_venue_url (
@@ -151,7 +150,9 @@ CREATE TABLE IF NOT EXISTS court_venue_url (
     url VARCHAR(1024) NOT NULL,
     CONSTRAINT court_venue_url_pk PRIMARY KEY (mrd_venue_id, url_type),
     CONSTRAINT court_venue_url_mrd_venue_id_fk FOREIGN KEY (mrd_venue_id)
-        REFERENCES court_venue (mrd_venue_id)
+        REFERENCES court_venue (mrd_venue_id),
+    CONSTRAINT court_venue_url_type_fk FOREIGN KEY (url_type)
+        REFERENCES url_type (url_type)
 );
 
 
@@ -170,8 +171,8 @@ CREATE TABLE IF NOT EXISTS court_venue_url (
 CREATE TABLE IF NOT EXISTS court_venue_name (
     mrd_venue_id VARCHAR(16) NOT NULL,
     court_name_type VARCHAR(64) NOT NULL,
-    language_code VARCHAR(10) NOT NULL,
-    name VARCHAR(255),
+    language_code VARCHAR(2) NOT NULL,
+    name VARCHAR(256),
     CONSTRAINT court_venue_name_pk PRIMARY KEY (mrd_venue_id, court_name_type, language_code),
     CONSTRAINT court_venue_name_mrd_venue_id_fk FOREIGN KEY (mrd_venue_id)
         REFERENCES court_venue (mrd_venue_id),
@@ -188,14 +189,16 @@ CREATE TABLE IF NOT EXISTS court_venue_address (
     uprn VARCHAR(16),
     CONSTRAINT court_venue_address_pk PRIMARY KEY (mrd_venue_id, address_type, language_code),
     CONSTRAINT court_venue_address_mrd_venue_id_fk FOREIGN KEY (mrd_venue_id)
-        REFERENCES court_venue (mrd_venue_id)
+        REFERENCES court_venue (mrd_venue_id),
+    CONSTRAINT court_venue_address_type_fk FOREIGN KEY (address_type)
+        REFERENCES address_type (address_type)
 );
 
 CREATE TABLE IF NOT EXISTS court_venue_contact_details (
     mrd_venue_id VARCHAR(16) NOT NULL,
     contact_method_code VARCHAR(64) NOT NULL,
     contact_type VARCHAR(64) NOT NULL,
-    contact_detail VARCHAR(255),
+    contact_detail VARCHAR(1024),
     CONSTRAINT court_venue_contact_details_pk PRIMARY KEY (mrd_venue_id, contact_method_code, contact_type),
     CONSTRAINT court_venue_contact_details_mrd_venue_id_fk FOREIGN KEY (mrd_venue_id)
         REFERENCES court_venue (mrd_venue_id),
@@ -214,15 +217,3 @@ CREATE TABLE IF NOT EXISTS court_venue_use_mapping (
     CONSTRAINT court_venue_use_mapping_type_fk FOREIGN KEY (use_type)
         REFERENCES use_type (use_type)
 );
-
-ALTER TABLE court_venue_address
-    ADD CONSTRAINT court_venue_address_type_fk FOREIGN KEY (address_type)
-        REFERENCES address_type (address_type);
-
-ALTER TABLE court_venue_reference_code
-    ADD CONSTRAINT court_venue_reference_code_type_fk FOREIGN KEY (reference_code_type)
-        REFERENCES reference_code_type (reference_code_type);
-
-ALTER TABLE court_venue_url
-    ADD CONSTRAINT court_venue_url_type_fk FOREIGN KEY (url_type)
-        REFERENCES url_type (url_type);

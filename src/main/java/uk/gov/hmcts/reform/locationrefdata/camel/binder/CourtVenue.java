@@ -40,6 +40,7 @@ import static uk.gov.hmcts.reform.locationrefdata.camel.constants.LrdDataLoadCon
 import static uk.gov.hmcts.reform.locationrefdata.camel.constants.LrdDataLoadConstants.SERVICE_ID_REGEX;
 import static uk.gov.hmcts.reform.locationrefdata.camel.constants.LrdDataLoadConstants.URL_OR_BLANK_REGEX;
 import static uk.gov.hmcts.reform.locationrefdata.camel.constants.LrdDataLoadConstants.YES_NO_BLANK_REGEX;
+import static uk.gov.hmcts.reform.locationrefdata.camel.constants.LrdDataLoadConstants.YES_NO_REGEX;
 
 
 @Component
@@ -91,7 +92,7 @@ public class CourtVenue extends CommonCsvField {
 
     @DataField(pos = 9, columnName = "Open_For_Public")
     @NotBlank
-    @Pattern(regexp = "(?i)Yes|No", message = "Open_For_Public must be Yes or No")
+    @Pattern(regexp = YES_NO_REGEX, message = "Open_For_Public must be Yes or No")
     @Size(max = 5)
     String openForPublic;
 

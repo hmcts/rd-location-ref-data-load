@@ -73,13 +73,23 @@ CREATE VIEW rdlocationreport.vw_court_venue AS
 SELECT site_en.name AS site_name, cv.region_id, cv.court_type_id, cv.cluster_id, cv.open_for_public,
        addr_en.address AS court_address, addr_en.post_code AS postcode,
        phone.contact_detail::VARCHAR(128) AS phone_number,
-       cv.closed_date, cv.court_location_code, cv.dx_address,
-       site_cy.name AS welsh_site_name, addr_cy.address AS welsh_court_address, cv.court_status,
+       cv.closed_date, court_location_code.reference_code::VARCHAR(8) AS court_location_code, cv.dx_address,
+       site_cy.name AS welsh_site_name, addr_cy.address AS welsh_court_address,
+       court_status.court_status_desc::VARCHAR(32) AS court_status,
        cv.court_open_date,
-       court_en.name AS court_name, venue_en.name AS venue_name, cv.is_case_management_location,
-       cv.is_hearing_location, venue_cy.name AS welsh_venue_name, cv.is_temporary_location,
-       cv.is_nightingale_court, cv.location_type, cv.parent_location, court_cy.name AS welsh_court_name,
-       addr_en.uprn, cv.venue_ou_code, cv.mrd_building_location_id, cv.mrd_venue_id, cv.service_url, cv.fact_url,
+       court_en.name AS court_name, venue_en.name AS venue_name,
+       (CASE WHEN use_case_management.use_type IS NOT NULL THEN 'Y' ELSE 'N' END)::VARCHAR(1)
+           AS is_case_management_location,
+       (CASE WHEN use_hearing.use_type IS NOT NULL THEN 'Y' ELSE 'N' END)::VARCHAR(1) AS is_hearing_location,
+       venue_cy.name AS welsh_venue_name,
+       (CASE WHEN use_temporary.use_type IS NOT NULL THEN 'Y' ELSE 'N' END)::VARCHAR(1)
+           AS is_temporary_location,
+       (CASE WHEN use_nightingale.use_type IS NOT NULL THEN 'Y' ELSE 'N' END)::VARCHAR(1)
+           AS is_nightingale_court,
+       cv.location_type, cv.parent_location, court_cy.name AS welsh_court_name,
+       addr_en.uprn, venue_ou_code.reference_code AS venue_ou_code,
+       cv.mrd_building_location_id, cv.mrd_venue_id,
+       service_url.url AS service_url, fact_url.url AS fact_url, cv.epimms_id,
        ext_en.name::VARCHAR(80) AS external_short_name,
        ext_cy.name::VARCHAR(80) AS welsh_external_short_name, cv.service_code,
         cv.court_status_code, cv.district_registry_venue_id, cv.appeal_centre_venue_id,
@@ -87,12 +97,38 @@ SELECT site_en.name AS site_name, cv.region_id, cv.court_type_id, cv.cluster_id,
        dr_site_cy.name AS district_registry_welsh_site_name,
        dr_ext_en.name AS district_registry_external_short_name,
        dr_ext_cy.name AS district_registry_welsh_external_short_name,
-       contact_email.contact_detail::VARCHAR(256) AS contact_email,
-       breathing_space.contact_detail::VARCHAR(256) AS breathing_space_email,
+       contact_email.contact_detail::VARCHAR(1024) AS contact_email,
+       breathing_space.contact_detail::VARCHAR(1024) AS breathing_space_email,
        (use_district_registry.use_type IS NOT NULL) AS is_district_registry,
        (use_appeal_centre.use_type IS NOT NULL) AS is_appeal_centre,
        cv.mrd_created_time, cv.mrd_updated_time, cv.mrd_deleted_time
 FROM court_venue cv
+LEFT JOIN court_status
+    ON court_status.court_status_code = cv.court_status_code
+LEFT JOIN court_venue_reference_code court_location_code
+    ON court_location_code.mrd_venue_id = cv.mrd_venue_id
+   AND court_location_code.reference_code_type = 'COURT_LOCATION_CODE'
+LEFT JOIN court_venue_reference_code venue_ou_code
+    ON venue_ou_code.mrd_venue_id = cv.mrd_venue_id
+   AND venue_ou_code.reference_code_type = 'VENUE_OU_CODE'
+LEFT JOIN court_venue_url service_url
+    ON service_url.mrd_venue_id = cv.mrd_venue_id
+   AND service_url.url_type = 'SERVICE'
+LEFT JOIN court_venue_url fact_url
+    ON fact_url.mrd_venue_id = cv.mrd_venue_id
+   AND fact_url.url_type = 'FACT'
+LEFT JOIN court_venue_use_mapping use_case_management
+    ON use_case_management.mrd_venue_id = cv.mrd_venue_id
+   AND use_case_management.use_type = 'CASE_MANAGEMENT'
+LEFT JOIN court_venue_use_mapping use_hearing
+    ON use_hearing.mrd_venue_id = cv.mrd_venue_id
+   AND use_hearing.use_type = 'HEARING'
+LEFT JOIN court_venue_use_mapping use_temporary
+    ON use_temporary.mrd_venue_id = cv.mrd_venue_id
+   AND use_temporary.use_type = 'TEMPORARY'
+LEFT JOIN court_venue_use_mapping use_nightingale
+    ON use_nightingale.mrd_venue_id = cv.mrd_venue_id
+   AND use_nightingale.use_type = 'NIGHTINGALE'
 LEFT JOIN court_venue_use_mapping use_district_registry
     ON use_district_registry.mrd_venue_id = cv.mrd_venue_id
    AND use_district_registry.use_type = 'DISTRICT_REGISTRY'

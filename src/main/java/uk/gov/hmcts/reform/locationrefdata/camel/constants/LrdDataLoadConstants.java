@@ -8,6 +8,7 @@ public final class LrdDataLoadConstants {
 
     public static final String ALPHANUMERIC_UNDERSCORE_REGEX = "[0-9a-zA-Z_]+";
     public static final String YES_NO_BLANK_REGEX = "[YN]?";
+    public static final String YES_NO_REGEX = "(?i)Yes|No";
     public static final String SERVICE_ID_REGEX = "([A-Z]{3}[0-9])?";
     public static final String MRD_VENUE_ID_REGEX = "^MRD-[A-Z]{3}-[0-9]+$";
     public static final String EMAIL_REGEX = "^[A-Za-z0-9]+[\\w!#$%&'’.*+/=?`{|}~^-]+"

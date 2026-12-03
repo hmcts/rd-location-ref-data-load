@@ -54,7 +54,7 @@ public interface IClusterRegionProcessor<T> {
             } else if (((Class) mySuperclass).getCanonicalName().equals(CourtVenue.class.getCanonicalName())) {
                 objectsWithIntegrityViolations.stream()
                     .map(CourtVenue.class::cast)
-                    .forEach(b -> invalidData.add(Pair.of(b.getEpimmsId(), b.getRowId())));
+                    .forEach(b -> invalidData.add(Pair.of(b.getEpimsId(), b.getRowId())));
 
                 jsrValidatorInitializer.auditJsrExceptions(invalidData,
                                                            fieldName, exceptionMessage, exchange);

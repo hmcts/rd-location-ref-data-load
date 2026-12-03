@@ -37,17 +37,19 @@
 
   <!--
     CVE-2026-33117 affects com.azure:azure-security-keyvault-keys &lt; 4.10.6 only.
-    Not on runtimeClasspath (dependencyInsight: no matching dependency). Matched via
-    broad microsoft:azure_sdk_for_java CPE on azure-core / azure-identity / storage.
+    Not on runtimeClasspath (dependencyInsight: no matching dependency). Dependency-Check
+    matches the broad microsoft:azure_sdk_for_java CPE onto azure-core / identity /
+    storage jars. Suppress by CVE (same approach as rd-judicial-api) because packageUrl
+    filters miss some matched coordinates / file names in CI aggregate scans.
   -->
   <suppress until="2027-06-01">
     <notes><![CDATA[
       False positive: CVE-2026-33117 is fixed in azure-security-keyvault-keys 4.10.6;
       that artifact is not on this project's runtime classpath. Matched via broad
-      Azure SDK for Java CPE on azure-core / azure-identity / azure-storage-blob /
-      azure-json / azure-core-http-netty.
+      Azure SDK for Java CPE on azure-core 1.61.0, azure-core-http-netty 1.17.0,
+      azure-identity 1.18.1, azure-json 1.5.1, azure-storage-blob 12.37.2 and related
+      azure-storage-* modules from camel-azure-storage-blob / data-ingestion-lib.
     ]]></notes>
-    <packageUrl regex="true">^pkg:maven/com\.azure/(azure-core|azure-core-http-netty|azure-identity|azure-json|azure-xml|azure-storage-blob|azure-storage-common|azure-storage-internal-avro)@.*$</packageUrl>
     <cve>CVE-2026-33117</cve>
   </suppress>
 

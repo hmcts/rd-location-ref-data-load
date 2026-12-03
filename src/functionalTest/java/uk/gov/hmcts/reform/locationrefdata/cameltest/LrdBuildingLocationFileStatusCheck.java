@@ -9,12 +9,10 @@ import org.javatuples.Pair;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.batch.core.JobParameters;
-import org.springframework.batch.core.JobParametersBuilder;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.job.parameters.JobParametersBuilder;
 import org.springframework.batch.test.context.SpringBatchTest;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
-import org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration;
 import org.springframework.boot.test.context.ConfigDataApplicationContextInitializer;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ContextConfiguration;
@@ -48,7 +46,6 @@ import static uk.gov.hmcts.reform.data.ingestion.camel.util.MappingConstants.SCH
     initializers = ConfigDataApplicationContextInitializer.class)
 @SpringBatchTest
 @SpringBootTest
-@EnableAutoConfiguration(exclude = JpaRepositoriesAutoConfiguration.class)
 @EnableTransactionManagement
 @SqlConfig(dataSource = "dataSource", transactionManager = "txManager",
     transactionMode = SqlConfig.TransactionMode.ISOLATED)
@@ -81,9 +78,9 @@ public class LrdBuildingLocationFileStatusCheck extends LrdIntegrationBaseTest {
         uploadFiles(String.valueOf(new Date(System.currentTimeMillis()).getTime()));
 
         JobParameters params = new JobParametersBuilder()
-            .addString(jobLauncherTestUtils.getJob().getName(), UUID.randomUUID().toString())
+            .addString(jobOperatorTestUtils.getJob().getName(), UUID.randomUUID().toString())
             .toJobParameters();
-        dataIngestionLibraryRunner.run(jobLauncherTestUtils.getJob(), params);
+        dataIngestionLibraryRunner.run(jobOperatorTestUtils.getJob(), params);
         tearDown();
         deleteAuditAndExceptionDataOfDay1();
 
@@ -93,9 +90,9 @@ public class LrdBuildingLocationFileStatusCheck extends LrdIntegrationBaseTest {
         //not ran with dataIngestionLibraryRunner to set stale file via camelContext.getGlobalOptions()
         //.remove(SCHEDULER_START_TIME);
         params = new JobParametersBuilder()
-            .addString(jobLauncherTestUtils.getJob().getName(), UUID.randomUUID().toString())
+            .addString(jobOperatorTestUtils.getJob().getName(), UUID.randomUUID().toString())
             .toJobParameters();
-        jobLauncherTestUtils.launchJob(params);
+        jobOperatorTestUtils.startJob(params);
         Pair<String, String> pair = new Pair<>(
             UPLOAD_FILE_NAME,
             "not loaded due to file stale error"
@@ -121,9 +118,9 @@ public class LrdBuildingLocationFileStatusCheck extends LrdIntegrationBaseTest {
         uploadFiles(String.valueOf(new Date(System.currentTimeMillis()).getTime()));
 
         JobParameters params = new JobParametersBuilder()
-            .addString(jobLauncherTestUtils.getJob().getName(), UUID.randomUUID().toString())
+            .addString(jobOperatorTestUtils.getJob().getName(), UUID.randomUUID().toString())
             .toJobParameters();
-        dataIngestionLibraryRunner.run(jobLauncherTestUtils.getJob(), params);
+        dataIngestionLibraryRunner.run(jobOperatorTestUtils.getJob(), params);
         deleteFile();
         deleteAuditAndExceptionDataOfDay1();
 
@@ -133,9 +130,9 @@ public class LrdBuildingLocationFileStatusCheck extends LrdIntegrationBaseTest {
             String.valueOf(new Date(System.currentTimeMillis()).getTime())
         );
         params = new JobParametersBuilder()
-            .addString(jobLauncherTestUtils.getJob().getName(), UUID.randomUUID().toString())
+            .addString(jobOperatorTestUtils.getJob().getName(), UUID.randomUUID().toString())
             .toJobParameters();
-        jobLauncherTestUtils.launchJob(params);
+        jobOperatorTestUtils.startJob(params);
         Pair<String, String> pair = new Pair<>(
             UPLOAD_FILE_NAME,
             "building_location_test.csv file does not exist in azure storage account"

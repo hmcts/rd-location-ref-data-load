@@ -1,10 +1,11 @@
 package uk.gov.hmcts.reform.locationrefdata.config;
 
+import jakarta.validation.ConstraintValidatorFactory;
 import org.apache.camel.CamelContext;
 import org.apache.camel.component.bean.validator.HibernateValidationProviderResolver;
 import org.apache.camel.spring.SpringCamelContext;
 import org.apache.camel.spring.spi.SpringTransactionPolicy;
-import org.hibernate.validator.internal.engine.constraintvalidation.ConstraintValidatorFactoryImpl;
+import org.hibernate.validator.constraintvalidation.spi.DefaultConstraintValidatorFactory;
 import org.springframework.boot.jdbc.DataSourceBuilder;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
@@ -291,8 +292,8 @@ public class LrdCamelConfig {
     }
 
     @Bean("myConstraintValidatorFactory")
-    public ConstraintValidatorFactoryImpl constraintValidatorFactory() {
-        return new ConstraintValidatorFactoryImpl();
+    public ConstraintValidatorFactory constraintValidatorFactory() {
+        return new DefaultConstraintValidatorFactory();
     }
 
     @Bean

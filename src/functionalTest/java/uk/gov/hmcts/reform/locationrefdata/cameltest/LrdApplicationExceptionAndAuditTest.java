@@ -12,8 +12,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.batch.test.context.SpringBatchTest;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
-import org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration;
 import org.springframework.boot.test.context.ConfigDataApplicationContextInitializer;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ContextConfiguration;
@@ -47,7 +45,6 @@ import static uk.gov.hmcts.reform.data.ingestion.camel.util.MappingConstants.SCH
     initializers = ConfigDataApplicationContextInitializer.class)
 @SpringBatchTest
 @SpringBootTest
-@EnableAutoConfiguration(exclude = JpaRepositoriesAutoConfiguration.class)
 @EnableTransactionManagement
 @SqlConfig(dataSource = "dataSource", transactionManager = "txManager",
     transactionMode = SqlConfig.TransactionMode.ISOLATED)
@@ -74,7 +71,7 @@ class LrdApplicationExceptionAndAuditTest extends LrdIntegrationBaseTest {
                 "classpath:sourceFiles/orgServiceMappings/service-test-partial-success.csv"))
         );
 
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.startJob();
         //Validate Success Result
         validateLrdServiceFile(jdbcTemplate, lrdSelectData, List.of(
             ServiceToCcdCaseType.builder().ccdCaseType("service1")
@@ -97,7 +94,7 @@ class LrdApplicationExceptionAndAuditTest extends LrdIntegrationBaseTest {
                 "classpath:sourceFiles/orgServiceMappings/service-test-failure.csv"))
         );
 
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.startJob();
         var serviceToCcdServices = jdbcTemplate.queryForList(lrdSelectData);
         assertEquals(0, serviceToCcdServices.size());
 
@@ -118,7 +115,7 @@ class LrdApplicationExceptionAndAuditTest extends LrdIntegrationBaseTest {
                 "classpath:sourceFiles/orgServiceMappings/service-test-invalid-service-failure.csv"))
         );
 
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.startJob();
         var serviceToCcdServices = jdbcTemplate.queryForList(lrdSelectData);
         assertEquals(0, serviceToCcdServices.size());
 

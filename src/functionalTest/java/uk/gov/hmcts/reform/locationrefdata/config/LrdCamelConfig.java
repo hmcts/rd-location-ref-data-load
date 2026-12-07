@@ -2,10 +2,12 @@ package uk.gov.hmcts.reform.locationrefdata.config;
 
 import jakarta.validation.ConstraintValidatorFactory;
 import org.apache.camel.CamelContext;
+import org.apache.camel.ProducerTemplate;
 import org.apache.camel.component.bean.validator.HibernateValidationProviderResolver;
 import org.apache.camel.spring.SpringCamelContext;
 import org.apache.camel.spring.spi.SpringTransactionPolicy;
 import org.hibernate.validator.constraintvalidation.spi.DefaultConstraintValidatorFactory;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.jdbc.DataSourceBuilder;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
@@ -53,6 +55,7 @@ import static org.mockito.Mockito.mock;
 
 
 @Configuration
+@EnableConfigurationProperties
 public class LrdCamelConfig {
 
     @Bean
@@ -282,6 +285,13 @@ public class LrdCamelConfig {
     @Bean
     public CamelContext camelContext(ApplicationContext applicationContext) {
         return new SpringCamelContext(applicationContext);
+    }
+
+    @Bean
+    public ProducerTemplate producerTemplate(CamelContext camelContext) throws Exception {
+        ProducerTemplate producerTemplate = camelContext.createProducerTemplate();
+        camelContext.addService(producerTemplate);
+        return producerTemplate;
     }
     // camel related configuration ends
 

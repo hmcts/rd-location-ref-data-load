@@ -1,6 +1,11 @@
 package uk.gov.hmcts.reform.locationrefdata.configuration;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.batch.core.configuration.DuplicateJobException;
+import org.springframework.batch.core.configuration.JobRegistry;
+import org.springframework.batch.core.configuration.annotation.EnableBatchProcessing;
+import org.springframework.batch.core.configuration.annotation.EnableJdbcJobRepository;
+import org.springframework.batch.core.configuration.support.MapJobRegistry;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.builder.JobBuilder;
 import org.springframework.batch.core.repository.JobRepository;
@@ -17,6 +22,8 @@ import uk.gov.hmcts.reform.locationrefdata.camel.task.LrdCourtVenueRouteTask;
 import uk.gov.hmcts.reform.locationrefdata.camel.task.LrdOrgServiceMappingRouteTask;
 
 @Configuration
+@EnableBatchProcessing
+@EnableJdbcJobRepository
 @Slf4j
 public class BatchConfig {
 
@@ -47,6 +54,12 @@ public class BatchConfig {
     @Autowired
     PlatformTransactionManager transactionManager;
 
+    // static: must not depend on BatchConfig instance wiring (Camel/Azure graph).
+    @Bean
+    public static JobRegistry jobRegistry() {
+        return new MapJobRegistry();
+    }
+
     @Bean
     public Step stepLrdRoute(JobRepository jobRepository) {
         return new StepBuilder(lrdTask, jobRepository)
@@ -69,13 +82,15 @@ public class BatchConfig {
     }
 
     @Bean
-    public Job runRoutesJob(JobRepository jobRepository) {
-        return new JobBuilder(jobName, jobRepository)
+    public Job runRoutesJob(JobRepository jobRepository, JobRegistry jobRegistry) throws DuplicateJobException {
+        Job job = new JobBuilder(jobName, jobRepository)
                 .start(stepLrdRoute(jobRepository))
                 .listener(jobResultListener)
                 .on("*").to(stepLrdBuildingLocationRoute(jobRepository))
                 .on("*").to(stepLrdCourtVenueRoute(jobRepository))
                 .end()
                 .build();
+        jobRegistry.register(job);
+        return job;
     }
 }

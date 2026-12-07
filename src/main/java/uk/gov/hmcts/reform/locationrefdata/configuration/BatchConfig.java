@@ -12,17 +12,26 @@ import org.springframework.batch.core.step.Step;
 import org.springframework.batch.core.step.builder.StepBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.batch.jdbc.autoconfigure.BatchDataSourceScriptDatabaseInitializer;
+import org.springframework.boot.batch.jdbc.autoconfigure.BatchJdbcProperties;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.sql.init.dependency.DatabaseInitializationDependencyConfigurer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 import org.springframework.transaction.PlatformTransactionManager;
 import uk.gov.hmcts.reform.locationrefdata.camel.listener.JobResultListener;
 import uk.gov.hmcts.reform.locationrefdata.camel.task.LrdBuildingLocationRouteTask;
 import uk.gov.hmcts.reform.locationrefdata.camel.task.LrdCourtVenueRouteTask;
 import uk.gov.hmcts.reform.locationrefdata.camel.task.LrdOrgServiceMappingRouteTask;
 
+import javax.sql.DataSource;
+
 @Configuration
 @EnableBatchProcessing
 @EnableJdbcJobRepository
+@EnableConfigurationProperties(BatchJdbcProperties.class)
+@Import(DatabaseInitializationDependencyConfigurer.class)
 @Slf4j
 public class BatchConfig {
 
@@ -58,6 +67,13 @@ public class BatchConfig {
     @Bean
     public static JobRegistry jobRegistry() {
         return new MapJobRegistry();
+    }
+
+    // EnableBatchProcessing disables BatchJdbcAutoConfiguration; keep schema init for initialize-schema=always.
+    @Bean
+    public static BatchDataSourceScriptDatabaseInitializer batchDataSourceInitializer(
+        DataSource dataSource, BatchJdbcProperties properties) {
+        return new BatchDataSourceScriptDatabaseInitializer(dataSource, properties);
     }
 
     @Bean

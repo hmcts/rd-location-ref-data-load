@@ -44,11 +44,6 @@ public class CourtVenueChildTableSyncProcessor implements Processor {
         List.of("reference_code"),
         MRD_VENUE_ID
     );
-    private static final ChildTableSyncDefinition COURT_STATUS = new ChildTableSyncDefinition(
-        "court_status",
-        List.of("court_status_code"),
-        List.of("court_status_desc", "court_status_desc_cy")
-    );
     private static final ChildTableSyncDefinition COURT_VENUE_NAME = new ChildTableSyncDefinition(
         "court_venue_name",
         List.of(MRD_VENUE_ID, "court_name_type", LANGUAGE_CODE),
@@ -66,11 +61,6 @@ public class CourtVenueChildTableSyncProcessor implements Processor {
         List.of(MRD_VENUE_ID, "contact_method_code", CONTACT_TYPE),
         List.of(CONTACT_DETAIL),
         MRD_VENUE_ID
-    );
-    private static final ChildTableSyncDefinition CONTACT_METHOD = new ChildTableSyncDefinition(
-        "contact_method",
-        List.of("contact_method_code"),
-        List.of("contact_method_desc", "contact_method_desc_cy")
     );
     private static final ChildTableSyncDefinition COURT_USE_MAPPING = new ChildTableSyncDefinition(
         "court_venue_use_mapping",
@@ -115,8 +105,6 @@ public class CourtVenueChildTableSyncProcessor implements Processor {
     private void syncChildTables(List<CourtVenue> courtVenues) {
         Set<String> venueScope = venueScope(courtVenues);
         clearCourtVenueStatusCodes(venueScope);
-        childTableDataSyncService.sync(COURT_STATUS, courtStatusRows(courtVenues), venueScope);
-        childTableDataSyncService.sync(CONTACT_METHOD, contactMethodRows(courtVenues), venueScope);
         updateCourtVenueStatusCodes(courtVenues);
         childTableDataSyncService.sync(COURT_VENUE_NAME, courtVenueNameRows(courtVenues), venueScope);
         childTableDataSyncService.sync(ADDRESS, addressRows(courtVenues), venueScope);
@@ -156,43 +144,6 @@ public class CourtVenueChildTableSyncProcessor implements Processor {
         return courtVenues.stream()
             .filter(courtVenue -> StringUtils.isNotBlank(trim(courtVenue.getMrdVenueId())))
             .toList();
-    }
-
-    private List<Map<String, Object>> courtStatusRows(List<CourtVenue> courtVenues) {
-        List<Map<String, Object>> rows = new ArrayList<>();
-        courtVenues.forEach(courtVenue -> {
-            String courtStatusCode = courtStatusCode(courtVenue.getCourtStatus());
-            if (StringUtils.isNotBlank(courtStatusCode)) {
-                rows.add(row(
-                    "court_status_code", courtStatusCode,
-                    "court_status_desc", courtStatusDescription(courtStatusCode),
-                    "court_status_desc_cy", null
-                ));
-            }
-        });
-        return rows;
-    }
-
-    private List<Map<String, Object>> contactMethodRows(List<CourtVenue> courtVenues) {
-        List<Map<String, Object>> rows = new ArrayList<>();
-        courtVenues.forEach(courtVenue -> {
-            if (StringUtils.isNotBlank(trim(courtVenue.getPhoneNumber()))) {
-                rows.add(row(
-                    CONTACT_METHOD_CODE, "PHONE",
-                    "contact_method_desc", "Phone",
-                    "contact_method_desc_cy", null
-                ));
-            }
-            if (StringUtils.isNotBlank(trim(courtVenue.getContactEmail()))
-                || StringUtils.isNotBlank(trim(courtVenue.getBreathingSpaceEmail()))) {
-                rows.add(row(
-                    CONTACT_METHOD_CODE, "EMAIL",
-                    "contact_method_desc", "Email",
-                    "contact_method_desc_cy", null
-                ));
-            }
-        });
-        return rows;
     }
 
     private List<Map<String, Object>> courtVenueNameRows(List<CourtVenue> courtVenues) {
@@ -408,10 +359,6 @@ public class CourtVenueChildTableSyncProcessor implements Processor {
             return null;
         }
         return trimmedCourtStatus.toUpperCase().replace(' ', '_');
-    }
-
-    private String courtStatusDescription(String courtStatusCode) {
-        return StringUtils.capitalize(courtStatusCode.toLowerCase().replace('_', ' '));
     }
 
     private void clearCourtVenueStatusCodes(Set<String> venueScope) {

@@ -36,7 +36,7 @@ import static org.mockito.Mockito.verifyNoMoreInteractions;
 @SuppressWarnings("unchecked")
 class CourtVenueChildTableSyncProcessorTest {
 
-    private static final int SYNCED_CHILD_TABLES = 8;
+    private static final int SYNCED_CHILD_TABLES = 6;
 
     @Mock
     private ChildTableDataSyncService childTableDataSyncService;
@@ -68,8 +68,6 @@ class CourtVenueChildTableSyncProcessorTest {
         assertThat(definitionCaptor.getAllValues())
             .extracting(ChildTableSyncDefinition::tableName)
             .containsExactly(
-                "court_status",
-                "contact_method",
                 "court_venue_name",
                 "court_venue_address",
                 "court_venue_contact_details",
@@ -97,19 +95,6 @@ class CourtVenueChildTableSyncProcessorTest {
             .singleElement()
             .satisfies(values -> assertThat(values).containsExactly("OPEN", "venue-1"));
 
-        assertThat(rowsFor("court_status"))
-            .singleElement()
-            .satisfies(row -> assertThat(row).containsEntry("court_status_code", "OPEN")
-                .containsEntry("court_status_desc", "Open")
-                .containsEntry("court_status_desc_cy", null));
-        assertThat(rowsFor("contact_method"))
-            .hasSize(2)
-            .anySatisfy(row -> assertThat(row).containsEntry("contact_method_code", "PHONE")
-                .containsEntry("contact_method_desc", "Phone")
-                .containsEntry("contact_method_desc_cy", null))
-            .anySatisfy(row -> assertThat(row).containsEntry("contact_method_code", "EMAIL")
-                .containsEntry("contact_method_desc", "Email")
-                .containsEntry("contact_method_desc_cy", null));
         assertThat(rowsFor("court_venue_name"))
             .hasSize(12)
             .anySatisfy(row -> assertThat(row).containsEntry("court_name_type", "SITE")

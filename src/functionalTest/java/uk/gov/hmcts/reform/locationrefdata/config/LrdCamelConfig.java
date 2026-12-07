@@ -7,7 +7,9 @@ import org.apache.camel.component.bean.validator.HibernateValidationProviderReso
 import org.apache.camel.spring.SpringCamelContext;
 import org.apache.camel.spring.spi.SpringTransactionPolicy;
 import org.hibernate.validator.constraintvalidation.spi.DefaultConstraintValidatorFactory;
+import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration;
 import org.springframework.boot.jdbc.DataSourceBuilder;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
@@ -56,6 +58,7 @@ import static org.mockito.Mockito.mock;
 
 @Configuration
 @EnableConfigurationProperties
+@ImportAutoConfiguration(FlywayAutoConfiguration.class)
 public class LrdCamelConfig {
 
     @Bean

@@ -16,8 +16,6 @@ import org.springframework.batch.test.context.SpringBatchTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
-import org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration;
 import org.springframework.boot.test.context.ConfigDataApplicationContextInitializer;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ContextConfiguration;
@@ -83,7 +81,6 @@ import static uk.gov.hmcts.reform.locationrefdata.camel.constants.LrdDataLoadCon
     initializers = ConfigDataApplicationContextInitializer.class)
 @SpringBatchTest
 @SpringBootTest
-@EnableAutoConfiguration(exclude = JpaRepositoriesAutoConfiguration.class)
 @EnableTransactionManagement
 @SqlConfig(dataSource = "dataSource", transactionManager = "txManager",
     transactionMode = SqlConfig.TransactionMode.ISOLATED)
@@ -151,7 +148,7 @@ public class LrdBuildingLocationsLoadTest extends LrdIntegrationBaseTest {
         );
         camelContext.getGlobalOptions()
             .put(SCHEDULER_START_TIME, String.valueOf(new Date(System.currentTimeMillis()).getTime()));
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.startJob();
         //Validate Success Result
         validateBuildingLocationFileLoad(List.of(
             BuildingLocation.builder()
@@ -197,7 +194,7 @@ public class LrdBuildingLocationsLoadTest extends LrdIntegrationBaseTest {
         );
         camelContext.getGlobalOptions()
             .put(SCHEDULER_START_TIME, String.valueOf(new Date(System.currentTimeMillis()).getTime()));
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.startJob();
         //Validate Success Result
         validateBuildingLocationFileLoad(List.of(
             BuildingLocation.builder()
@@ -317,7 +314,7 @@ public class LrdBuildingLocationsLoadTest extends LrdIntegrationBaseTest {
         camelContext.getGlobalOptions()
             .put(SCHEDULER_START_TIME, String.valueOf(new Date(System.currentTimeMillis()).getTime()));
 
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.startJob();
 
         validateBuildingLocationFileLoad(List.of(
             BuildingLocation.builder()
@@ -398,7 +395,7 @@ public class LrdBuildingLocationsLoadTest extends LrdIntegrationBaseTest {
                     + "building_location_failure_test_unknown_header.csv"))
         );
 
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.startJob();
         var buildingLocations = jdbcTemplate.queryForList(lrdBuildingLocationSelectQuery);
         assertEquals(0, buildingLocations.size());
 
@@ -421,7 +418,7 @@ public class LrdBuildingLocationsLoadTest extends LrdIntegrationBaseTest {
                     + "building_location_test_failure_missing_header.csv"))
         );
 
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.startJob();
         var buildingLocations = jdbcTemplate.queryForList(lrdBuildingLocationSelectQuery);
         assertEquals(0, buildingLocations.size());
 
@@ -444,7 +441,7 @@ public class LrdBuildingLocationsLoadTest extends LrdIntegrationBaseTest {
                     + "building_location_test_failure_missing_header.csv"))
         );
 
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.startJob();
         var buildingLocations = jdbcTemplate.queryForList(lrdBuildingLocationSelectQuery);
         assertEquals(buildingLocations.size(), 0);
 
@@ -468,7 +465,7 @@ public class LrdBuildingLocationsLoadTest extends LrdIntegrationBaseTest {
                     + "building_location_failure_test_no_valid_building_location.csv"))
         );
 
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.startJob();
         var buildingLocations = jdbcTemplate.queryForList(lrdBuildingLocationSelectQuery);
         assertEquals(buildingLocations.size(), 0);
 
@@ -504,7 +501,7 @@ public class LrdBuildingLocationsLoadTest extends LrdIntegrationBaseTest {
         camelContext.getGlobalOptions()
             .put(SCHEDULER_START_TIME, String.valueOf(new Date(System.currentTimeMillis()).getTime()));
 
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.startJob();
 
         validateBuildingLocationFileLoad(List.of(
             BuildingLocation.builder()
@@ -557,7 +554,7 @@ public class LrdBuildingLocationsLoadTest extends LrdIntegrationBaseTest {
 
         camelContext.getGlobalOptions()
             .put(SCHEDULER_START_TIME, String.valueOf(new Date(System.currentTimeMillis()).getTime()));
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.startJob();
         //Validate Success Result
         validateBuildingLocationFileLoad(List.of(
             BuildingLocation.builder()
@@ -625,7 +622,7 @@ public class LrdBuildingLocationsLoadTest extends LrdIntegrationBaseTest {
                     + "building_location_0_byte_character.csv"))
         );
 
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.startJob();
         var buildingLocations = jdbcTemplate.queryForList(lrdBuildingLocationSelectQuery);
         assertEquals(buildingLocations.size(), 3);
         String zer0ByteCharacterErrorMsg = "Zero byte characters identified - check source file";

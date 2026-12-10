@@ -13,8 +13,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.batch.test.context.SpringBatchTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
-import org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration;
 import org.springframework.boot.test.context.ConfigDataApplicationContextInitializer;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ContextConfiguration;
@@ -64,7 +62,6 @@ import static uk.gov.hmcts.reform.locationrefdata.camel.constants.LrdDataLoadCon
     initializers = ConfigDataApplicationContextInitializer.class)
 @SpringBatchTest
 @SpringBootTest
-@EnableAutoConfiguration(exclude = JpaRepositoriesAutoConfiguration.class)
 @EnableTransactionManagement
 @SqlConfig(dataSource = "dataSource", transactionManager = "txManager",
     transactionMode = SqlConfig.TransactionMode.ISOLATED)
@@ -114,7 +111,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
             new FileInputStream(getFile(
                 "classpath:sourceFiles/courtVenues/court-venue-test-service_code.csv"))
         );
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.startJob();
         //Validate Success Result
         validateLrdCourtVenueFile(jdbcTemplate, lrdCourtVenueSelectData, List.of(
             CourtVenue.builder().epimmsId("123456").siteName("B Tribunal Hearing Centre")
@@ -141,7 +138,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
                 "classpath:sourceFiles/courtVenues/court-venue-test.csv"))
         );
 
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.startJob();
         //Validate Success Result
         validateLrdCourtVenueFile(jdbcTemplate, lrdCourtVenueSelectData, List.of(
             CourtVenue.builder().epimmsId("123456").siteName("A Tribunal Hearing Centre")
@@ -176,7 +173,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
                 "classpath:sourceFiles/courtVenues/court-venue-test-external-court-name.csv"))
         );
 
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.startJob();
         //Validate Success Result
         validateLrdCourtVenueFile(jdbcTemplate, lrdCourtVenueSelectData, List.of(
             CourtVenue.builder().epimmsId("123456").siteName("A Tribunal Hearing Centre")
@@ -212,7 +209,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
             new FileInputStream(getFile(
                 "classpath:sourceFiles/courtVenues/court-venue-test-welsh-external-court-name.csv"))
         );
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.startJob();
         //Validate Success Result
         validateLrdCourtVenueFile(jdbcTemplate, lrdCourtVenueSelectData, List.of(
             CourtVenue.builder().epimmsId("123456").siteName("B Tribunal Hearing Centre")
@@ -242,7 +239,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
                 "classpath:sourceFiles/courtVenues/court-venue-partial-success.csv"))
         );
 
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.startJob();
         //Validate Success Result
         validateLrdCourtVenueFile(jdbcTemplate, lrdCourtVenueSelectData, List.of(
             CourtVenue.builder().epimmsId("123456").siteName("A Tribunal Hearing Centre")
@@ -270,7 +267,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
                 String.format("classpath:sourceFiles/courtVenues/%s", fileName)))
         );
 
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.startJob();
         //Validate Success Result
         validateLrdCourtVenueFileForUtfHeader(jdbcTemplate, lrdCourtVenueSelectData, List.of(
             CourtVenue.builder().epimmsId("123456").siteName("A Tribunal Hearing Centre")
@@ -291,7 +288,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
                 "classpath:sourceFiles/courtVenues/court-venue-test-partial-success-non-existent-region.csv"))
         );
 
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.startJob();
         //Validate Success Result
         validateLrdCourtVenueFile(jdbcTemplate, lrdCourtVenueSelectData, List.of(
             CourtVenue.builder().epimmsId("123456").siteName("A Tribunal Hearing Centre")
@@ -316,7 +313,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
                 "classpath:sourceFiles/courtVenues/court-venue-test-partial-success-non-existent-cluster.csv"))
         );
 
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.startJob();
         //Validate Success Result
         validateLrdCourtVenueFile(jdbcTemplate, lrdCourtVenueSelectData, List.of(
             CourtVenue.builder().epimmsId("123456").siteName("A Tribunal Hearing Centre")
@@ -341,7 +338,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
                 "classpath:sourceFiles/courtVenues/court-venue-test-partial-success-non-existent-court-type-id.csv"))
         );
 
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.startJob();
         //Validate Success Result
         validateLrdCourtVenueFile(jdbcTemplate, lrdCourtVenueSelectData, List.of(
             CourtVenue.builder().epimmsId("123456").siteName("A Tribunal Hearing Centre")
@@ -366,7 +363,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
                 "classpath:sourceFiles/courtVenues/court-venue-test-partial-success-non-existent-epimms-id.csv"))
         );
 
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.startJob();
         //Validate Success Result
         validateLrdCourtVenueFile(jdbcTemplate, lrdCourtVenueSelectData, List.of(
             CourtVenue.builder().epimmsId("123456").siteName("A Tribunal Hearing Centre")
@@ -391,7 +388,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
                 "classpath:sourceFiles/courtVenues/court-venue-test-partial-success-non-existent-service-code.csv"))
         );
 
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.startJob();
         //Validate Success Result
         validateLrdCourtVenueFile(jdbcTemplate, lrdCourtVenueSelectData, List.of(
             CourtVenue.builder().epimmsId("123456").siteName("A Tribunal Hearing Centre")
@@ -425,7 +422,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
                 "classpath:sourceFiles/courtVenues/court-venue-failure.csv"))
         );
 
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.startJob();
         var courtVenues = jdbcTemplate.queryForList(lrdCourtVenueSelectData);
         assertThat(courtVenues).hasSize(0);
 
@@ -448,7 +445,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
                 "classpath:sourceFiles/courtVenues/court-venue-0-byte-character.csv"))
         );
 
-        jobLauncherTestUtils.launchJob();
+        jobOperatorTestUtils.startJob();
         var flagServiceValues = jdbcTemplate.queryForList(lrdCourtVenueSelectData);
         assertEquals(2, flagServiceValues.size());
 

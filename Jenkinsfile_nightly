@@ -10,7 +10,7 @@ properties([
   ])
 ])
 
-@Library("Infrastructure@2.15.0")
+@Library("Infrastructure@2.18.0")
 import uk.gov.hmcts.contino.GradleBuilder
 
 def type = "java"

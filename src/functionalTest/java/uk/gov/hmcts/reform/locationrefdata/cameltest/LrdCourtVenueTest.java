@@ -95,6 +95,27 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
     }
 
     @Test
+    @Sql(scripts = {"/testData/truncate-lrd-court-venue.sql", "/testData/insert-building-location.sql",
+        "/testData/insert-parent-building-location.sql"})
+    void testTaskletResolvesParentLocationToParentMrdVenueId() throws Exception {
+        lrdBlobSupport.uploadFile(
+            UPLOAD_COURT_FILE_NAME,
+            new FileInputStream(getFile(
+                "classpath:sourceFiles/courtVenues/court-venue-test-parent-venue.csv"))
+        );
+
+        jobLauncherTestUtils.launchJob();
+
+        assertThat(jdbcTemplate.queryForObject(
+            "SELECT parent_venue_id FROM court_venue WHERE mrd_venue_id = 'MRD-CHI-1'", String.class))
+            .isEqualTo("MRD-PAR-1");
+        assertThat(jdbcTemplate.queryForObject(
+            "SELECT parent_venue_id FROM court_venue WHERE mrd_venue_id = 'MRD-PAR-1'", String.class))
+            .isNull();
+        validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "Success", UPLOAD_COURT_FILE_NAME);
+    }
+
+    @Test
     @Sql(scripts = {"/testData/truncate-lrd-court-venue.sql", "/testData/insert-building-location.sql"})
     void testTaskletSuccessExternal() throws Exception {
         testCourtVenueExternalCourtName();

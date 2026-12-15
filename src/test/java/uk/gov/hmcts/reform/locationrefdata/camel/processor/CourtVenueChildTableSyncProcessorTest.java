@@ -139,6 +139,43 @@ class CourtVenueChildTableSyncProcessorTest {
     }
 
     @Test
+    void processResolvesParentLocationToTheParentMrdVenueIdAfterAllRowsAreInserted() {
+        exchange.setProperty(CourtVenueChildTableSyncProcessor.COURT_VENUES_EXCHANGE_PROPERTY, List.of(
+            CourtVenue.builder().mrdVenueId("parent-venue").epimsId("111").serviceCode("AAA1").build(),
+            CourtVenue.builder().mrdVenueId("child-venue").epimsId("222").serviceCode("AAA1")
+                .parentLocation("111").build()
+        ));
+
+        processor.process(exchange);
+
+        ArgumentCaptor<List<Object[]>> parentClearCaptor = ArgumentCaptor.forClass(List.class);
+        verify(jdbcTemplate).batchUpdate(
+            eq("UPDATE court_venue SET parent_venue_id = NULL WHERE parent_venue_id IS NOT NULL "
+                   + "AND mrd_venue_id = ?"),
+            parentClearCaptor.capture()
+        );
+        assertThat(parentClearCaptor.getValue())
+            .extracting(values -> values[0])
+            .containsExactlyInAnyOrder("parent-venue", "child-venue");
+
+        ArgumentCaptor<List<Object[]>> parentUpdateCaptor = ArgumentCaptor.forClass(List.class);
+        verify(jdbcTemplate).batchUpdate(
+            eq("UPDATE court_venue child "
+                   + "SET parent_venue_id = parent.mrd_venue_id "
+                   + "FROM court_venue parent "
+                   + "WHERE child.mrd_venue_id = ? "
+                   + "AND parent.mrd_venue_id <> child.mrd_venue_id "
+                   + "AND btrim(child.parent_location) <> '' "
+                   + "AND btrim(child.parent_location) = btrim(parent.epimms_id) "
+                   + "AND btrim(child.service_code) = btrim(parent.service_code)"),
+            parentUpdateCaptor.capture()
+        );
+        assertThat(parentUpdateCaptor.getValue())
+            .extracting(values -> values[0])
+            .containsExactlyInAnyOrder("parent-venue", "child-venue");
+    }
+
+    @Test
     void processScopesChildTableDeletesToTheVenueIdsInTheFile() {
         exchange.setProperty(CourtVenueChildTableSyncProcessor.COURT_VENUES_EXCHANGE_PROPERTY, List.of(courtVenue()));
 

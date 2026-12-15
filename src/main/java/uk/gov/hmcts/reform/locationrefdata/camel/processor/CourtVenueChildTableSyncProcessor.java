@@ -37,6 +37,17 @@ public class CourtVenueChildTableSyncProcessor implements Processor {
     private static final String CONTACT_METHOD_CODE = "contact_method_code";
     private static final String CONTACT_TYPE = "contact_type";
     private static final String CONTACT_DETAIL = "contact_detail";
+    private static final String CLEAR_PARENT_VENUE_IDS_SQL =
+        "UPDATE court_venue SET parent_venue_id = NULL WHERE parent_venue_id IS NOT NULL AND mrd_venue_id = ?";
+    private static final String UPDATE_PARENT_VENUE_IDS_SQL =
+        "UPDATE court_venue child "
+            + "SET parent_venue_id = parent.mrd_venue_id "
+            + "FROM court_venue parent "
+            + "WHERE child.mrd_venue_id = ? "
+            + "AND parent.mrd_venue_id <> child.mrd_venue_id "
+            + "AND btrim(child.parent_location) <> '' "
+            + "AND btrim(child.parent_location) = btrim(parent.epimms_id) "
+            + "AND btrim(child.service_code) = btrim(parent.service_code)";
 
     private static final ChildTableSyncDefinition REFERENCE_CODES = new ChildTableSyncDefinition(
         "court_venue_reference_code",
@@ -106,6 +117,7 @@ public class CourtVenueChildTableSyncProcessor implements Processor {
         Set<String> venueScope = venueScope(courtVenues);
         clearCourtVenueStatusCodes(venueScope);
         updateCourtVenueStatusCodes(courtVenues);
+        updateParentVenueIds(venueScope);
         childTableDataSyncService.sync(COURT_VENUE_NAME, courtVenueNameRows(courtVenues), venueScope);
         childTableDataSyncService.sync(ADDRESS, addressRows(courtVenues), venueScope);
         childTableDataSyncService.sync(CONTACT_DETAILS, contactDetailRows(courtVenues), venueScope);
@@ -370,6 +382,19 @@ public class CourtVenueChildTableSyncProcessor implements Processor {
                 + "AND mrd_venue_id = ?",
             venueScope.stream().map(venueId -> new Object[] {venueId}).toList()
         );
+    }
+
+    /**
+     * Parent_Location carries the parent's ePIMS id. Resolve it to the parent's MRD venue id once
+     * every row in the file has been inserted, so parents in later chunks are available too.
+     */
+    private void updateParentVenueIds(Set<String> venueScope) {
+        if (venueScope.isEmpty()) {
+            return;
+        }
+        List<Object[]> venueIds = venueScope.stream().map(venueId -> new Object[] {venueId}).toList();
+        jdbcTemplate.batchUpdate(CLEAR_PARENT_VENUE_IDS_SQL, venueIds);
+        jdbcTemplate.batchUpdate(UPDATE_PARENT_VENUE_IDS_SQL, venueIds);
     }
 
     private void updateCourtVenueStatusCodes(List<CourtVenue> courtVenues) {

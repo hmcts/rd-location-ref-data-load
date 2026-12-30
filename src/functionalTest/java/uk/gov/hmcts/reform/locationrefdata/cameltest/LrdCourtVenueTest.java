@@ -33,6 +33,9 @@ import uk.gov.hmcts.reform.locationrefdata.config.LrdCamelConfig;
 import uk.gov.hmcts.reform.locationrefdata.configuration.BatchConfig;
 
 import java.io.FileInputStream;
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -309,17 +312,31 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
         );
 
         jobLauncherTestUtils.launchJob();
-        //Validate Success Result
-        validateLrdCourtVenueFile(jdbcTemplate, lrdCourtVenueSelectData, List.of(
-            minimalCourtVenueBuilder().build()
-        ), 1);
-        //Validates Success Audit
-        validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "PartialSuccess", UPLOAD_COURT_FILE_NAME);
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM court_venue", Integer.class)).isZero();
+        validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "Failure", UPLOAD_COURT_FILE_NAME);
         Quartet<String, String, String, Long> quartet1 =
             Quartet.with("epimsId", INVALID_EPIMS_ID, "", 3L);
         Quartet<String, String, String, Long> quartet2 = Quartet.with("epimsId", "must not be blank", "", 3L);
         validateLrdServiceFileJsrException(jdbcTemplate, orderedExceptionQuery, 4,
                                            COURT_VENUE_TABLE_NAME, quartet1, quartet2);
+    }
+
+    @Test
+    @Sql(scripts = {"/testData/truncate-lrd-court-venue.sql", "/testData/insert-building-location.sql"})
+    void invalidMrdVenueIdFailsWholeFileAndDoesNotLoadValidRows() throws Exception {
+        var source = Files.readString(getFile("classpath:sourceFiles/courtVenues/court-venue-test.csv").toPath());
+        source = source.replaceFirst("MRD-AAA-1", "MRD-123-456");
+
+        lrdBlobSupport.uploadFile(UPLOAD_COURT_FILE_NAME,
+            new ByteArrayInputStream(source.getBytes(StandardCharsets.UTF_8)));
+        jobLauncherTestUtils.launchJob();
+
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM court_venue", Integer.class)).isZero();
+        assertThat(jdbcTemplate.queryForList(
+            "SELECT field_in_error, error_description FROM dataload_exception_records"
+                + " WHERE error_description LIKE '%MRD%'"))
+            .isNotEmpty();
+        validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "Failure", UPLOAD_COURT_FILE_NAME);
     }
 
     @Test
@@ -529,11 +546,9 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
 
         jobLauncherTestUtils.launchJob();
 
-        // the row delivered without a service id is not loaded, the row with a service id is loaded
+        // a missing ServiceID fails the whole file, including otherwise valid rows
         assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM court_venue", Integer.class))
-            .isEqualTo(1);
-        assertThat(jdbcTemplate.queryForObject("SELECT mrd_venue_id FROM court_venue", String.class))
-            .isEqualTo("MRD-AAA-1");
+            .isZero();
 
         // the row that is not loaded is reported
         assertThat(jdbcTemplate.queryForList(
@@ -544,8 +559,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
                 .containsEntry("field_in_error", "service_code")
                 .containsEntry("error_description", SERVICE_CODE_BLANK));
 
-        // the file is tolerated while the skip is switched on
-        validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "PartialSuccess", UPLOAD_COURT_FILE_NAME);
+        validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "Failure", UPLOAD_COURT_FILE_NAME);
     }
 
     @Test
@@ -561,9 +575,9 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
 
         jobLauncherTestUtils.launchJob();
 
-        // the row delivered without a service id is not loaded, the row with a service id is loaded
+        // a missing ServiceID fails the whole file, including otherwise valid rows
         assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM court_venue", Integer.class))
-            .isEqualTo(1);
+            .isZero();
 
         // the file fails as the rule is in place
         validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "Failure", UPLOAD_COURT_FILE_NAME);

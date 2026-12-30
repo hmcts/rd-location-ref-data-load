@@ -19,7 +19,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.mock.env.MockEnvironment;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.testcontainers.shaded.com.google.common.collect.ImmutableList;
 import uk.gov.hmcts.reform.data.ingestion.camel.exception.RouteFailedException;
@@ -78,8 +77,6 @@ class CourtVenueProcessorTest {
     @Mock
     DataQualityCheckConfiguration dataQualityCheckConfiguration = new DataQualityCheckConfiguration();
 
-    MockEnvironment environment = new MockEnvironment();
-
     private static final List<Pair<String, Long>> ZERO_BYTE_CHARACTER_RECORDS = List.of(
         Pair.of("123::123", null),
         Pair.of("2::2", null));
@@ -111,7 +108,7 @@ class CourtVenueProcessorTest {
         setField(processor, "serviceCodeQuery", "serviceCodes");
         setField(processor, "courtVenueMrdVenueServiceQuery", "courtVenueMrdVenueServiceCodes");
         setField(processor, "applicationContext", applicationContext);
-        setField(processor, "environment", environment);
+        lenient().when(applicationContext.getBeanFactory()).thenReturn(configurableListableBeanFactory);
         RouteProperties routeProperties = new RouteProperties();
         routeProperties.setFileName("test");
         exchange.getIn().setHeader(ROUTE_DETAILS, routeProperties);
@@ -143,14 +140,8 @@ class CourtVenueProcessorTest {
         exchange.getIn().setBody(courtVenues);
         doNothing().when(processor).audit(courtVenueJsrValidatorInitializer, exchange);
         setJdbcTemplateResponse();
-        processor.process(exchange);
+        assertThrows(RouteFailedException.class, () -> processor.process(exchange));
         verify(processor, times(1)).process(exchange);
-
-        List<CourtVenue> actualCourtVenues = (List<CourtVenue>) exchange.getMessage().getBody();
-
-        assertThat(actualCourtVenues)
-            .hasSize(2)
-            .usingRecursiveComparison().isEqualTo(getValidCourtVenues());
     }
 
     @Test
@@ -721,7 +712,6 @@ class CourtVenueProcessorTest {
         processor.process(exchange);
 
         List<CourtVenue> actualCourtVenues = (List<CourtVenue>) exchange.getMessage().getBody();
-
         assertThat(actualCourtVenues)
             .hasSize(2)
             .hasSameElementsAs(getValidCourtVenues());
@@ -771,8 +761,7 @@ class CourtVenueProcessorTest {
     }
 
     @Test
-    void testProcessSkipsCourtVenuesWithBlankServiceCode() throws Exception {
-        environment.setProperty(CourtVenueProcessor.SKIP_BLANK_SERVICE_CODE_PROPERTY, "true");
+    void testProcessRejectsFileWithBlankServiceCode() throws Exception {
         List<CourtVenue> courtVenues = new ArrayList<>(getValidCourtVenues());
         courtVenues.add(courtVenueWithBlankServiceCode());
 
@@ -780,13 +769,7 @@ class CourtVenueProcessorTest {
         doNothing().when(processor).audit(courtVenueJsrValidatorInitializer, exchange);
         setJdbcTemplateResponse();
         when((applicationContext).getBeanFactory()).thenReturn(configurableListableBeanFactory);
-        processor.process(exchange);
-
-        List<CourtVenue> actualCourtVenues = (List<CourtVenue>) exchange.getMessage().getBody();
-
-        assertThat(actualCourtVenues)
-            .hasSize(2)
-            .hasSameElementsAs(getValidCourtVenues());
+        assertThrows(RouteFailedException.class, () -> processor.process(exchange));
 
         verify(courtVenueJsrValidatorInitializer, times(1)).auditJsrExceptions(
             eq(List.of(Pair.of("3", null))),
@@ -805,14 +788,7 @@ class CourtVenueProcessorTest {
         doNothing().when(processor).audit(courtVenueJsrValidatorInitializer, exchange);
         setJdbcTemplateResponse();
         when((applicationContext).getBeanFactory()).thenReturn(configurableListableBeanFactory);
-        processor.process(exchange);
-
-        List<CourtVenue> actualCourtVenues = (List<CourtVenue>) exchange.getMessage().getBody();
-
-        // the row without a service id is never loaded
-        assertThat(actualCourtVenues)
-            .hasSize(2)
-            .hasSameElementsAs(getValidCourtVenues());
+        assertThrows(RouteFailedException.class, () -> processor.process(exchange));
 
         verify(courtVenueJsrValidatorInitializer, times(1)).auditJsrExceptions(
             eq(List.of(Pair.of("3", null))),

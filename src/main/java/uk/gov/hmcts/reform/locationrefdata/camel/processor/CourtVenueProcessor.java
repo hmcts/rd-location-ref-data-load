@@ -132,7 +132,8 @@ public class CourtVenueProcessor extends JsrValidationBaseProcessor<CourtVenue>
             filterCourtVenuesWithBlankServiceCode(filteredCourtVenues, exchange);
 
         filterCourtVenuesForForeignKeyViolations(filteredCourtVenues, exchange);
-        boolean invalidVenueReference = filterCourtVenuesForReferenceViolations(filteredCourtVenues, exchange);
+        final boolean invalidVenueReference =
+            filterCourtVenuesForReferenceViolations(filteredCourtVenues, exchange);
 
         audit(courtVenueJsrValidatorInitializer, exchange);
 

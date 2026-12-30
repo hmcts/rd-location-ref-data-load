@@ -6,7 +6,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.env.Environment;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import uk.gov.hmcts.reform.data.ingestion.camel.exception.RouteFailedException;
@@ -92,18 +91,9 @@ public class CourtVenueProcessor extends JsrValidationBaseProcessor<CourtVenue>
     public static final String ZERO_BYTE_CHARACTER_ERROR_MESSAGE =
         "Zero byte characters identified - check source file";
 
-    /**
-     * A court venue must always be linked to a service, so rows delivered without a service id
-     * (ServiceID column) are never loaded, they are reported as exceptions instead. This switch is
-     * temporary: while it is on, such rows are only skipped and the file is still loaded, so the
-     * source data can be corrected. Once it is switched off, a file holding rows without a service
-     * id fails the load.
-     */
+    /** Retained for compatibility with existing configuration and tests. */
     public static final String SKIP_BLANK_SERVICE_CODE_PROPERTY =
         "court-venue.skip-rows-with-blank-service-code";
-
-    @Autowired
-    private Environment environment;
 
     @Autowired
     DataQualityCheckConfiguration dataQualityCheckConfiguration;
@@ -146,6 +136,19 @@ public class CourtVenueProcessor extends JsrValidationBaseProcessor<CourtVenue>
 
         audit(courtVenueJsrValidatorInitializer, exchange);
 
+        // Bean validation errors are file-fatal for court venue uploads. Keep the validator's
+        // exception audit records, but do not allow otherwise valid rows from the same file to
+        // reach the database when any source row has an invalid field value.
+        if (jsrValidatedCourtVenues != courtVenues.size()) {
+            setFileStatus(exchange, applicationContext, FAILURE);
+            throw new RouteFailedException("Court Venue upload failed due to invalid field values");
+        }
+
+        if (courtVenuesWithoutServiceCode) {
+            setFileStatus(exchange, applicationContext, FAILURE);
+            throw new RouteFailedException("Court Venue upload failed because ServiceID is missing");
+        }
+
         if (invalidVenueReference) {
             setFileStatus(exchange, applicationContext, FAILURE);
             throw new RouteFailedException("Court Venue upload failed due to an invalid venue reference");
@@ -156,9 +159,7 @@ public class CourtVenueProcessor extends JsrValidationBaseProcessor<CourtVenue>
             throw new RouteFailedException("Court Venue upload failed as no valid records present");
         }
 
-        if (courtVenuesWithoutServiceCode && !isSkipBlankServiceCodeEnabled()) {
-            setFileStatus(exchange, applicationContext, FAILURE);
-        } else if (filteredCourtVenues.size() != jsrValidatedCourtVenues) {
+        if (filteredCourtVenues.size() != jsrValidatedCourtVenues) {
             setFileStatus(exchange, applicationContext,PARTIAL_SUCCESS);
         }
 
@@ -256,10 +257,6 @@ public class CourtVenueProcessor extends JsrValidationBaseProcessor<CourtVenue>
         );
 
         return validatedCourtVenues.size() != recordsBefore;
-    }
-
-    private boolean isSkipBlankServiceCodeEnabled() {
-        return environment.getProperty(SKIP_BLANK_SERVICE_CODE_PROPERTY, Boolean.class, false);
     }
 
     @SuppressWarnings("unchecked")

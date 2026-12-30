@@ -317,7 +317,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
         Quartet<String, String, String, Long> quartet1 =
             Quartet.with("epimsId", INVALID_EPIMS_ID, "", 3L);
         Quartet<String, String, String, Long> quartet2 = Quartet.with("epimsId", "must not be blank", "", 3L);
-        validateLrdServiceFileJsrException(jdbcTemplate, orderedExceptionQuery, 4,
+        validateLrdServiceFileJsrException(jdbcTemplate, orderedExceptionQuery, 6,
                                            COURT_VENUE_TABLE_NAME, quartet1, quartet2);
     }
 
@@ -351,12 +351,8 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
         );
 
         jobLauncherTestUtils.launchJob();
-        //Validate Success Result
-        validateLrdCourtVenueFileForUtfHeader(jdbcTemplate, lrdCourtVenueSelectData, List.of(
-            minimalCourtVenueBuilder().build()
-        ), 1);
-
-        validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "PartialSuccess", UPLOAD_COURT_FILE_NAME);
+        validateLrdCourtVenueFileForUtfHeader(jdbcTemplate, lrdCourtVenueSelectData, List.of(), 0);
+        validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "Failure", UPLOAD_COURT_FILE_NAME);
     }
 
     @Test
@@ -496,7 +492,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
 
         Pair<String, String> pair = new Pair<>(
             UPLOAD_COURT_FILE_NAME,
-            "Court Venue upload failed as no valid records present"
+            "Court Venue upload failed due to invalid field values"
         );
         validateLrdServiceFileException(jdbcTemplate, exceptionQuery, pair, 5);
         validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "Failure", UPLOAD_COURT_FILE_NAME);

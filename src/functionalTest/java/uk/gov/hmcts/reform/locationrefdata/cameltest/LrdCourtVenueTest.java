@@ -26,12 +26,16 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 import uk.gov.hmcts.reform.data.ingestion.configuration.AzureBlobConfig;
 import uk.gov.hmcts.reform.data.ingestion.configuration.BlobStorageCredentials;
 import uk.gov.hmcts.reform.locationrefdata.camel.binder.CourtVenue;
+import uk.gov.hmcts.reform.locationrefdata.camel.processor.CourtVenueProcessor;
 import uk.gov.hmcts.reform.locationrefdata.cameltest.testsupport.LrdIntegrationBaseTest;
 import uk.gov.hmcts.reform.locationrefdata.cameltest.testsupport.SpringStarter;
 import uk.gov.hmcts.reform.locationrefdata.config.LrdCamelConfig;
 import uk.gov.hmcts.reform.locationrefdata.configuration.BatchConfig;
 
+import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -54,6 +58,7 @@ import static uk.gov.hmcts.reform.locationrefdata.camel.constants.LrdDataLoadCon
 import static uk.gov.hmcts.reform.locationrefdata.camel.constants.LrdDataLoadConstants.REGION_ID;
 import static uk.gov.hmcts.reform.locationrefdata.camel.constants.LrdDataLoadConstants.REGION_ID_NOT_EXISTS;
 import static uk.gov.hmcts.reform.locationrefdata.camel.constants.LrdDataLoadConstants.SERVICE_CODE;
+import static uk.gov.hmcts.reform.locationrefdata.camel.constants.LrdDataLoadConstants.SERVICE_CODE_BLANK;
 import static uk.gov.hmcts.reform.locationrefdata.camel.constants.LrdDataLoadConstants.SERVICE_CODE_NOT_EXISTS;
 
 @TestPropertySource(properties = "spring.config.location=classpath:application-integration.yml")
@@ -72,6 +77,8 @@ import static uk.gov.hmcts.reform.locationrefdata.camel.constants.LrdDataLoadCon
 public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
 
     private static final String COURT_VENUE_TABLE_NAME = "court_venue";
+    private static final String COURT_URL =
+        "https://www.find-court-tribunal.service.gov.uk/courts/aberdeen-tribunal-hearing-centre";
 
     @Autowired
     @Qualifier("springJdbcTransactionManager")
@@ -88,6 +95,27 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
     @Sql(scripts = {"/testData/truncate-lrd-court-venue.sql", "/testData/insert-building-location.sql"})
     void testTaskletSuccess() throws Exception {
         testCourtVenueInsertion();
+    }
+
+    @Test
+    @Sql(scripts = {"/testData/truncate-lrd-court-venue.sql", "/testData/insert-building-location.sql",
+        "/testData/insert-parent-building-location.sql"})
+    void testTaskletResolvesParentLocationToParentMrdVenueId() throws Exception {
+        lrdBlobSupport.uploadFile(
+            UPLOAD_COURT_FILE_NAME,
+            new FileInputStream(getFile(
+                "classpath:sourceFiles/courtVenues/court-venue-test-parent-venue.csv"))
+        );
+
+        jobLauncherTestUtils.launchJob();
+
+        assertThat(jdbcTemplate.queryForObject(
+            "SELECT parent_venue_id FROM court_venue WHERE mrd_venue_id = 'MRD-CHI-1'", String.class))
+            .isEqualTo("MRD-PAR-1");
+        assertThat(jdbcTemplate.queryForObject(
+            "SELECT parent_venue_id FROM court_venue WHERE mrd_venue_id = 'MRD-PAR-1'", String.class))
+            .isNull();
+        validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "Success", UPLOAD_COURT_FILE_NAME);
     }
 
     @Test
@@ -117,15 +145,15 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
         jobLauncherTestUtils.launchJob();
         //Validate Success Result
         validateLrdCourtVenueFile(jdbcTemplate, lrdCourtVenueSelectData, List.of(
-            CourtVenue.builder().epimmsId("123456").siteName("B Tribunal Hearing Centre")
+            CourtVenue.builder().epimsId("123456").siteName("B Tribunal Hearing Centre")
                 .courtName("B TRIBUNAL HEARING CENTRE").courtStatus("Open").regionId("7").courtTypeId("17")
                 .openForPublic("Yes").courtAddress("AB1,48 COURT STREET,LONDON").postcode("AB12 3AB")
                 .phoneNumber("").closedDate(null).courtLocationCode("").dxAddress("").welshSiteName("")
                 .welshCourtAddress("").venueName("").isCaseManagementLocation("").isHearingLocation("")
                 .welshVenueName("testVenue1").isTemporaryLocation("N").isNightingaleCourt("N").locationType("Court")
-                .parentLocation("366559").welshCourtName("testWelshCourtName").uprn("uprn123")
-                .venueOuCode("venueOuCode1").mrdBuildingLocationId("mrdBId1")
-                .mrdVenueId("mrdVenueId1").serviceUrl("serviceUrl1").factUrl("factUrl1")
+                .parentLocation("123456").welshCourtName("testWelshCourtName").uprn("uprn123")
+                .venueOuCode("venueOuCode1").mrdBuildingLocationId("34567")
+                .mrdVenueId("MRD-AAA-1").serviceUrl(COURT_URL).factUrl(COURT_URL)
                 .mrdDeletedTime("2022-04-01 02:00:03")
                 .externalShortName("External Short Name")
                 .welshExternalShortName("Welsh External Short Name").serviceCode("AAA1").build()
@@ -144,29 +172,58 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
         jobLauncherTestUtils.launchJob();
         //Validate Success Result
         validateLrdCourtVenueFile(jdbcTemplate, lrdCourtVenueSelectData, List.of(
-            CourtVenue.builder().epimmsId("123456").siteName("A Tribunal Hearing Centre")
+            CourtVenue.builder().epimsId("123456").siteName("A Tribunal Hearing Centre")
                 .courtName("A TRIBUNAL HEARING CENTRE").courtStatus("Open").regionId("7").courtTypeId("17")
                 .openForPublic("Yes").courtAddress("AB1,48 COURT STREET,LONDON").postcode("AB12 3AB")
-                .phoneNumber("").closedDate(null).courtLocationCode("").dxAddress("").welshSiteName("")
+                .phoneNumber("01234567890").closedDate(null).courtLocationCode("").dxAddress("").welshSiteName("")
                 .welshCourtAddress("").venueName("").isCaseManagementLocation("").isHearingLocation("")
                 .welshVenueName("testVenue1").isTemporaryLocation("N").isNightingaleCourt("N").locationType("Court")
-                .parentLocation("366559").welshCourtName("testWelshCourtName").uprn("uprn123")
-                .venueOuCode("venueOuCode1").mrdBuildingLocationId("mrdBId1")
-                .mrdVenueId("mrdVenueId1").serviceUrl("serviceUrl1").factUrl("factUrl1")
+                .parentLocation("123456").welshCourtName("testWelshCourtName").uprn("uprn123")
+                .venueOuCode("venueOuCode1").mrdBuildingLocationId("34567")
+                .mrdVenueId("MRD-AAA-1").serviceUrl(COURT_URL).factUrl(COURT_URL)
                 .mrdCreatedTime("2022-04-01 02:00:01").mrdUpdatedTime("2022-04-01 02:00:02")
-                .mrdDeletedTime("2022-04-01 02:00:03").build(),
-            CourtVenue.builder().epimmsId("123456").siteName("B Tribunal Hearing Centre")
+                .mrdDeletedTime("2022-04-01 02:00:03").serviceCode("AAA1").build(),
+            CourtVenue.builder().epimsId("123456").siteName("B Tribunal Hearing Centre")
                 .courtName("B TRIBUNAL HEARING CENTRE").courtStatus("Open").regionId("7").courtTypeId("31")
                 .openForPublic("Yes").courtAddress("AB1,48 COURT STREET,LONDON").postcode("AB12 3AB")
                 .phoneNumber("").closedDate(null).courtLocationCode("").dxAddress("").welshSiteName("")
                 .welshCourtAddress("").venueName("").isCaseManagementLocation("").isHearingLocation("")
                 .welshVenueName("testVenue2").isTemporaryLocation("N").isNightingaleCourt("N").locationType("Court")
-                .parentLocation("372653").welshCourtName("testWelshCourtName").uprn("uprn123")
-                .venueOuCode("venueOuCode1").mrdBuildingLocationId("mrdBId1")
-                .mrdVenueId("mrdVenueId1").serviceUrl("serviceUrl1").factUrl("factUrl1").build()
+                .parentLocation("123456").welshCourtName("testWelshCourtName").uprn("uprn123")
+                .venueOuCode("venueOuCode1").mrdBuildingLocationId("34567")
+                .mrdVenueId("MRD-AAA-2").serviceUrl(COURT_URL).factUrl(COURT_URL)
+                .serviceCode("AAA2").build()
         ), 2);
+        validateCourtVenueChildTables();
         //Validates Success Audit
         validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "Success", UPLOAD_COURT_FILE_NAME);
+    }
+
+    private void validateCourtVenueChildTables() {
+        assertThat(jdbcTemplate.queryForObject(
+            "SELECT COUNT(*) FROM court_status WHERE court_status_code = 'OPEN' "
+                + "AND court_status_desc = 'Open'",
+            Integer.class
+        )).isEqualTo(1);
+        assertThat(jdbcTemplate.queryForObject(
+            "SELECT COUNT(*) FROM contact_method WHERE contact_method_code = 'PHONE' "
+                + "AND contact_method_desc = 'Phone'",
+            Integer.class
+        )).isEqualTo(1);
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM court_venue_name", Integer.class))
+            .isEqualTo(8);
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM court_venue_address", Integer.class))
+            .isEqualTo(2);
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM court_venue_contact_details", Integer.class))
+            .isEqualTo(1);
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM court_venue_reference_code", Integer.class))
+            .isEqualTo(2);
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM court_venue_url", Integer.class))
+            .isEqualTo(4);
+        assertThat(jdbcTemplate.queryForObject(
+            "SELECT COUNT(*) FROM court_venue WHERE court_status_code = 'OPEN'",
+            Integer.class
+        )).isEqualTo(2);
     }
 
     private void testCourtVenueExternalCourtName() throws Exception {
@@ -179,28 +236,28 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
         jobLauncherTestUtils.launchJob();
         //Validate Success Result
         validateLrdCourtVenueFile(jdbcTemplate, lrdCourtVenueSelectData, List.of(
-            CourtVenue.builder().epimmsId("123456").siteName("A Tribunal Hearing Centre")
+            CourtVenue.builder().epimsId("123456").siteName("A Tribunal Hearing Centre")
                 .courtName("A TRIBUNAL HEARING CENTRE").courtStatus("Open").regionId("7").courtTypeId("17")
                 .openForPublic("Yes").courtAddress("AB1,48 COURT STREET,LONDON").postcode("AB12 3AB")
                 .phoneNumber("").closedDate(null).courtLocationCode("").dxAddress("").welshSiteName("")
                 .welshCourtAddress("").venueName("").isCaseManagementLocation("").isHearingLocation("")
                 .welshVenueName("testVenue1").isTemporaryLocation("N").isNightingaleCourt("N").locationType("Court")
-                .parentLocation("366559").welshCourtName("testWelshCourtName").uprn("uprn123")
-                .venueOuCode("venueOuCode1").mrdBuildingLocationId("mrdBId1")
-                .mrdVenueId("mrdVenueId1").serviceUrl("serviceUrl1").factUrl("factUrl1")
+                .parentLocation("123456").welshCourtName("testWelshCourtName").uprn("uprn123")
+                .venueOuCode("venueOuCode1").mrdBuildingLocationId("34567")
+                .mrdVenueId("MRD-AAA-1").serviceUrl(COURT_URL).factUrl(COURT_URL)
                 .mrdCreatedTime("2022-04-01 02:00:01").mrdUpdatedTime("2022-04-01 02:00:02")
                 .mrdDeletedTime("2022-04-01 02:00:03")
-                .externalShortName("A TRIBUNAL HEARING CENTRE External").build(),
-            CourtVenue.builder().epimmsId("123456").siteName("B Tribunal Hearing Centre")
+                .externalShortName("A TRIBUNAL HEARING CENTRE External").serviceCode("AAA1").build(),
+            CourtVenue.builder().epimsId("123456").siteName("B Tribunal Hearing Centre")
                 .courtName("B TRIBUNAL HEARING CENTRE").courtStatus("Open").regionId("7").courtTypeId("31")
                 .openForPublic("Yes").courtAddress("AB1,48 COURT STREET,LONDON").postcode("AB12 3AB")
                 .phoneNumber("").closedDate(null).courtLocationCode("").dxAddress("").welshSiteName("")
                 .welshCourtAddress("").venueName("").isCaseManagementLocation("").isHearingLocation("")
                 .welshVenueName("testVenue2").isTemporaryLocation("N").isNightingaleCourt("N").locationType("Court")
-                .parentLocation("372653").welshCourtName("testWelshCourtName").uprn("uprn123")
-                .venueOuCode("venueOuCode1").mrdBuildingLocationId("mrdBId1")
-                .mrdVenueId("mrdVenueId1").serviceUrl("serviceUrl1").factUrl("factUrl1")
-                .externalShortName("A TRIBUNAL HEARING CENTRE External").build()
+                .parentLocation("123456").welshCourtName("testWelshCourtName").uprn("uprn123")
+                .venueOuCode("venueOuCode1").mrdBuildingLocationId("34567")
+                .mrdVenueId("MRD-AAA-2").serviceUrl(COURT_URL).factUrl(COURT_URL)
+                .externalShortName("A TRIBUNAL HEARING CENTRE External").serviceCode("AAA2").build()
         ), 2);
         //Validates Success Audit
         validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "Success", UPLOAD_COURT_FILE_NAME);
@@ -215,21 +272,33 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
         jobLauncherTestUtils.launchJob();
         //Validate Success Result
         validateLrdCourtVenueFile(jdbcTemplate, lrdCourtVenueSelectData, List.of(
-            CourtVenue.builder().epimmsId("123456").siteName("B Tribunal Hearing Centre")
+            CourtVenue.builder().epimsId("123456").siteName("B Tribunal Hearing Centre")
                 .courtName("B TRIBUNAL HEARING CENTRE").courtStatus("Open").regionId("7").courtTypeId("17")
                 .openForPublic("Yes").courtAddress("AB1,48 COURT STREET,LONDON").postcode("AB12 3AB")
                 .phoneNumber("").closedDate(null).courtLocationCode("").dxAddress("").welshSiteName("")
                 .welshCourtAddress("").venueName("").isCaseManagementLocation("").isHearingLocation("")
                 .welshVenueName("testVenue1").isTemporaryLocation("N").isNightingaleCourt("N").locationType("Court")
-                .parentLocation("366559").welshCourtName("testWelshCourtName").uprn("uprn123")
-                .venueOuCode("venueOuCode1").mrdBuildingLocationId("mrdBId1")
-                .mrdVenueId("mrdVenueId1").serviceUrl("serviceUrl1").factUrl("factUrl1")
+                .parentLocation("123456").welshCourtName("testWelshCourtName").uprn("uprn123")
+                .venueOuCode("venueOuCode1").mrdBuildingLocationId("34567")
+                .mrdVenueId("MRD-AAA-1").serviceUrl(COURT_URL).factUrl(COURT_URL)
                 .mrdDeletedTime("2022-04-01 02:00:03")
                 .externalShortName("External Short Name")
                 .welshExternalShortName("Welsh External Short Name").serviceCode("AAA1").build()
         ), 1);
         //Validates Success Audit
         validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "Success", UPLOAD_COURT_FILE_NAME);
+    }
+
+    private CourtVenue.CourtVenueBuilder minimalCourtVenueBuilder() {
+        return CourtVenue.builder().epimsId("123456").siteName("A Tribunal Hearing Centre")
+            .courtName("A TRIBUNAL HEARING CENTRE").courtStatus("Open").regionId("7").courtTypeId("17")
+            .openForPublic("Yes").courtAddress("AB1,48 COURT STREET,LONDON").postcode("AB12 3AB")
+            .phoneNumber("").courtLocationCode("").dxAddress("").welshSiteName("")
+            .welshCourtAddress("").venueName("").isCaseManagementLocation("").isHearingLocation("")
+            .welshVenueName("").isTemporaryLocation("").isNightingaleCourt("").locationType("")
+            .parentLocation("").welshCourtName("").uprn("").venueOuCode("")
+            .mrdBuildingLocationId("").mrdVenueId("MRD-AAA-1")
+            .serviceUrl("").factUrl("").serviceCode("AAA1");
     }
 
 
@@ -243,20 +312,31 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
         );
 
         jobLauncherTestUtils.launchJob();
-        //Validate Success Result
-        validateLrdCourtVenueFile(jdbcTemplate, lrdCourtVenueSelectData, List.of(
-            CourtVenue.builder().epimmsId("123456").siteName("A Tribunal Hearing Centre")
-                .courtName("A TRIBUNAL HEARING CENTRE").courtStatus("Open").regionId("7").courtTypeId("17")
-                .openForPublic("Yes").courtAddress("AB1,48 COURT STREET,LONDON").postcode("AB12 3AB")
-                .build()
-        ), 1);
-        //Validates Success Audit
-        validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "PartialSuccess", UPLOAD_COURT_FILE_NAME);
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM court_venue", Integer.class)).isZero();
+        validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "Failure", UPLOAD_COURT_FILE_NAME);
         Quartet<String, String, String, Long> quartet1 =
-            Quartet.with("epimmsId", INVALID_EPIMS_ID, "", 3L);
-        Quartet<String, String, String, Long> quartet2 = Quartet.with("epimmsId", "must not be blank", "", 3L);
-        validateLrdServiceFileJsrException(jdbcTemplate, orderedExceptionQuery, 4,
+            Quartet.with("epimsId", INVALID_EPIMS_ID, "", 3L);
+        Quartet<String, String, String, Long> quartet2 = Quartet.with("epimsId", "must not be blank", "", 3L);
+        validateLrdServiceFileJsrException(jdbcTemplate, orderedExceptionQuery, 6,
                                            COURT_VENUE_TABLE_NAME, quartet1, quartet2);
+    }
+
+    @Test
+    @Sql(scripts = {"/testData/truncate-lrd-court-venue.sql", "/testData/insert-building-location.sql"})
+    void invalidMrdVenueIdFailsWholeFileAndDoesNotLoadValidRows() throws Exception {
+        var source = Files.readString(getFile("classpath:sourceFiles/courtVenues/court-venue-test.csv").toPath());
+        source = source.replaceFirst("MRD-AAA-1", "MRD-123-456");
+
+        lrdBlobSupport.uploadFile(UPLOAD_COURT_FILE_NAME,
+            new ByteArrayInputStream(source.getBytes(StandardCharsets.UTF_8)));
+        jobLauncherTestUtils.launchJob();
+
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM court_venue", Integer.class)).isZero();
+        assertThat(jdbcTemplate.queryForList(
+            "SELECT field_in_error, error_description FROM dataload_exception_records"
+                + " WHERE error_description LIKE '%MRD%'"))
+            .isNotEmpty();
+        validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "Failure", UPLOAD_COURT_FILE_NAME);
     }
 
     @Test
@@ -271,15 +351,8 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
         );
 
         jobLauncherTestUtils.launchJob();
-        //Validate Success Result
-        validateLrdCourtVenueFileForUtfHeader(jdbcTemplate, lrdCourtVenueSelectData, List.of(
-            CourtVenue.builder().epimmsId("123456").siteName("A Tribunal Hearing Centre")
-                .courtName("A TRIBUNAL HEARING CENTRE").courtStatus("Open").regionId("7").courtTypeId("17")
-                .openForPublic("Yes").courtAddress("AB1,48 COURT STREET,LONDON").postcode("AB12 3AB")
-                .build()
-        ), 1);
-
-        validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "PartialSuccess", UPLOAD_COURT_FILE_NAME);
+        validateLrdCourtVenueFileForUtfHeader(jdbcTemplate, lrdCourtVenueSelectData, List.of(), 0);
+        validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "Failure", UPLOAD_COURT_FILE_NAME);
     }
 
     @Test
@@ -294,10 +367,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
         jobLauncherTestUtils.launchJob();
         //Validate Success Result
         validateLrdCourtVenueFile(jdbcTemplate, lrdCourtVenueSelectData, List.of(
-            CourtVenue.builder().epimmsId("123456").siteName("A Tribunal Hearing Centre")
-                .courtName("A TRIBUNAL HEARING CENTRE").courtStatus("Open").regionId("7").courtTypeId("17")
-                .openForPublic("Yes").courtAddress("AB1,48 COURT STREET,LONDON").postcode("AB12 3AB")
-                .build()
+            minimalCourtVenueBuilder().build()
         ), 1);
         //Validates Success Audit
         validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "PartialSuccess", UPLOAD_COURT_FILE_NAME);
@@ -319,10 +389,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
         jobLauncherTestUtils.launchJob();
         //Validate Success Result
         validateLrdCourtVenueFile(jdbcTemplate, lrdCourtVenueSelectData, List.of(
-            CourtVenue.builder().epimmsId("123456").siteName("A Tribunal Hearing Centre")
-                .courtName("A TRIBUNAL HEARING CENTRE").courtStatus("Open").regionId("7").courtTypeId("17")
-                .openForPublic("Yes").courtAddress("AB1,48 COURT STREET,LONDON").postcode("AB12 3AB")
-                .build()
+            minimalCourtVenueBuilder().build()
         ), 1);
         //Validates Success Audit
         validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "PartialSuccess", UPLOAD_COURT_FILE_NAME);
@@ -344,10 +411,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
         jobLauncherTestUtils.launchJob();
         //Validate Success Result
         validateLrdCourtVenueFile(jdbcTemplate, lrdCourtVenueSelectData, List.of(
-            CourtVenue.builder().epimmsId("123456").siteName("A Tribunal Hearing Centre")
-                .courtName("A TRIBUNAL HEARING CENTRE").courtStatus("Open").regionId("7").courtTypeId("17")
-                .openForPublic("Yes").courtAddress("AB1,48 COURT STREET,LONDON").postcode("AB12 3AB")
-                .build()
+            minimalCourtVenueBuilder().build()
         ), 1);
         //Validates Success Audit
         validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "PartialSuccess", UPLOAD_COURT_FILE_NAME);
@@ -369,10 +433,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
         jobLauncherTestUtils.launchJob();
         //Validate Success Result
         validateLrdCourtVenueFile(jdbcTemplate, lrdCourtVenueSelectData, List.of(
-            CourtVenue.builder().epimmsId("123456").siteName("A Tribunal Hearing Centre")
-                .courtName("A TRIBUNAL HEARING CENTRE").courtStatus("Open").regionId("7").courtTypeId("17")
-                .openForPublic("Yes").courtAddress("AB1,48 COURT STREET,LONDON").postcode("AB12 3AB")
-                .build()
+            minimalCourtVenueBuilder().build()
         ), 1);
         //Validates Success Audit
         validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "PartialSuccess", UPLOAD_COURT_FILE_NAME);
@@ -394,15 +455,15 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
         jobLauncherTestUtils.launchJob();
         //Validate Success Result
         validateLrdCourtVenueFile(jdbcTemplate, lrdCourtVenueSelectData, List.of(
-            CourtVenue.builder().epimmsId("123456").siteName("A Tribunal Hearing Centre")
+            CourtVenue.builder().epimsId("123456").siteName("A Tribunal Hearing Centre")
                 .courtName("A TRIBUNAL HEARING CENTRE").courtStatus("Open").regionId("7").courtTypeId("17")
                 .openForPublic("Yes").courtAddress("AB1,48 COURT STREET,LONDON").postcode("AB12 3AB")
                 .phoneNumber("").closedDate(null).courtLocationCode("").dxAddress("").welshSiteName("")
                 .welshCourtAddress("").venueName("").isCaseManagementLocation("").isHearingLocation("")
                 .welshVenueName("testVenue1").isTemporaryLocation("N").isNightingaleCourt("N")
-                .locationType("Court").parentLocation("366559").welshCourtName("testWelshCourtName")
-                .uprn("uprn123").venueOuCode("venueOuCode1").mrdBuildingLocationId("mrdBId1")
-                .mrdVenueId("mrdVenueId1").serviceUrl("serviceUrl1").factUrl("factUrl1")
+                .locationType("Court").parentLocation("123456").welshCourtName("testWelshCourtName")
+                .uprn("uprn123").venueOuCode("venueOuCode1").mrdBuildingLocationId("34567")
+                .mrdVenueId("MRD-AAA-1").serviceUrl(COURT_URL).factUrl(COURT_URL)
                 .mrdCreatedTime("2022-04-01 02:00:01").mrdUpdatedTime("2022-04-01 02:00:02")
                 .mrdDeletedTime("2022-04-01 02:00:03").externalShortName("External Short Name")
                 .welshExternalShortName("Welsh External Short Name")
@@ -431,7 +492,7 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
 
         Pair<String, String> pair = new Pair<>(
             UPLOAD_COURT_FILE_NAME,
-            "Court Venue upload failed as no valid records present"
+            "Court Venue upload failed due to invalid field values"
         );
         validateLrdServiceFileException(jdbcTemplate, exceptionQuery, pair, 5);
         validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "Failure", UPLOAD_COURT_FILE_NAME);
@@ -468,8 +529,59 @@ public class LrdCourtVenueTest extends LrdIntegrationBaseTest {
 
     }
 
+    @Test
+    @Sql(scripts = {"/testData/truncate-lrd-court-venue.sql", "/testData/insert-building-location.sql"})
+    void testCourtVenueWithBlankServiceIdIsSkipped() throws Exception {
+        System.setProperty(CourtVenueProcessor.SKIP_BLANK_SERVICE_CODE_PROPERTY, "true");
+
+        lrdBlobSupport.uploadFile(
+            UPLOAD_COURT_FILE_NAME,
+            new FileInputStream(getFile(
+                "classpath:sourceFiles/courtVenues/court-venue-test-blank-service-id.csv"))
+        );
+
+        jobLauncherTestUtils.launchJob();
+
+        // a missing ServiceID fails the whole file, including otherwise valid rows
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM court_venue", Integer.class))
+            .isZero();
+
+        // the row that is not loaded is reported
+        assertThat(jdbcTemplate.queryForList(
+            "SELECT field_in_error, error_description FROM dataload_exception_records "
+                + "WHERE field_in_error = 'service_code'"))
+            .hasSize(1)
+            .allSatisfy(exception -> assertThat(exception)
+                .containsEntry("field_in_error", "service_code")
+                .containsEntry("error_description", SERVICE_CODE_BLANK));
+
+        validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "Failure", UPLOAD_COURT_FILE_NAME);
+    }
+
+    @Test
+    @Sql(scripts = {"/testData/truncate-lrd-court-venue.sql", "/testData/insert-building-location.sql"})
+    void testCourtVenueWithBlankServiceIdFailsTheFile() throws Exception {
+        System.setProperty(CourtVenueProcessor.SKIP_BLANK_SERVICE_CODE_PROPERTY, "false");
+
+        lrdBlobSupport.uploadFile(
+            UPLOAD_COURT_FILE_NAME,
+            new FileInputStream(getFile(
+                "classpath:sourceFiles/courtVenues/court-venue-test-blank-service-id.csv"))
+        );
+
+        jobLauncherTestUtils.launchJob();
+
+        // a missing ServiceID fails the whole file, including otherwise valid rows
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM court_venue", Integer.class))
+            .isZero();
+
+        // the file fails as the rule is in place
+        validateLrdServiceFileAudit(jdbcTemplate, auditSchedulerQuery, "Failure", UPLOAD_COURT_FILE_NAME);
+    }
+
     @AfterEach
     void tearDown() throws Exception {
+        System.clearProperty(CourtVenueProcessor.SKIP_BLANK_SERVICE_CODE_PROPERTY);
         //Delete Uploaded test file with Snapshot delete
         lrdBlobSupport.deleteBlob(UPLOAD_COURT_FILE_NAME);
     }

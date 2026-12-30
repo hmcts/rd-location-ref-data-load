@@ -15,9 +15,16 @@ class CourtVenueMapperTest {
     CourtVenueMapper courtVenueMapper = spy(new CourtVenueMapper());
 
     @Test
+    void mapsOpenForPublicNoToFalse() {
+        CourtVenue courtVenue = CourtVenue.builder().openForPublic("No").build();
+
+        assertEquals(false, courtVenueMapper.getMap(courtVenue).get("open_for_public"));
+    }
+
+    @Test
     void testGetMap() {
         CourtVenue courtVenue = CourtVenue.builder()
-            .epimmsId("123456")
+            .epimsId("123456")
             .siteName("Test Site")
             .courtName("Test Court Name")
             .courtStatus("Open")
@@ -45,13 +52,23 @@ class CourtVenueMapperTest {
             .welshCourtName("testWelshCourtName")
             .uprn("uprn123")
             .venueOuCode("venueOuCode1")
-            .mrdBuildingLocationId("mrdBId1")
-            .mrdVenueId("mrdVenueId1")
+            .mrdBuildingLocationId("34567")
+            .mrdVenueId("MRD-AAA-1")
             .serviceUrl("serviceUrl1")
             .factUrl("factUrl1")
             .externalShortName("External Court")
             .welshExternalShortName("WelshExternalShortName")
             .serviceCode("serviceCode1")
+            .districtRegistrySiteName("District Registry Site")
+            .districtRegistryWelshSiteName("District Registry Welsh Site")
+            .districtRegistryExternalShortName("District Registry External")
+            .districtRegistryWelshExternalShortName("District Registry Welsh External")
+            .contactEmail("contact@example.com")
+            .breathingSpaceEmail("breathing@example.com")
+            .isDistrictRegistry("Y")
+            .isAppealCentre("N")
+            .districtRegistryVenueId("MRD-AAA-2")
+            .appealCentreVenueId("MRD-AAA-3")
             .build();
 
         var expectedMap = new HashMap<String, Object>();
@@ -63,7 +80,7 @@ class CourtVenueMapperTest {
         expectedMap.put("region_id", "1");
         expectedMap.put("court_type_id", "2");
         expectedMap.put("cluster_id", "3");
-        expectedMap.put("open_for_public", "Yes");
+        expectedMap.put("open_for_public", true);
         expectedMap.put("court_address", "Test Court Address");
         expectedMap.put("postcode", "ABC 123");
         expectedMap.put("phone_number", "12343434");
@@ -83,8 +100,8 @@ class CourtVenueMapperTest {
         expectedMap.put("welsh_court_name", "testWelshCourtName");
         expectedMap.put("uprn", "uprn123");
         expectedMap.put("venue_ou_code", "venueOuCode1");
-        expectedMap.put("mrd_building_location_id", "mrdBId1");
-        expectedMap.put("mrd_venue_id", "mrdVenueId1");
+        expectedMap.put("mrd_building_location_id", "34567");
+        expectedMap.put("mrd_venue_id", "MRD-AAA-1");
         expectedMap.put("service_url", "serviceUrl1");
         expectedMap.put("fact_url", "factUrl1");
         expectedMap.put("mrd_created_time",null);
@@ -93,6 +110,9 @@ class CourtVenueMapperTest {
         expectedMap.put("external_short_name","External Court");
         expectedMap.put("welsh_external_short_name","WelshExternalShortName");
         expectedMap.put("service_code","serviceCode1");
+        expectedMap.put("district_registry_venue_id", "MRD-AAA-2");
+        expectedMap.put("appeal_centre_venue_id", "MRD-AAA-3");
+        expectedMap.put("is_address", null);
         var actualMap = courtVenueMapper.getMap(courtVenue);
 
         assertEquals(actualMap, expectedMap);
